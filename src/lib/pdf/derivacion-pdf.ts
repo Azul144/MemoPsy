@@ -97,31 +97,25 @@ export async function generarPdfDerivacion(d: DatosCartaDerivacion): Promise<Uin
   pagina.drawRectangle({ x: MARGEN, y, width: ANCHO_UTIL, height: 3, color: DORADO });
   y -= 30;
 
-  // ---- Destinatario ----
-  escribir(`Al/a la profesional de ${d.especialidad}`, MARGEN, y, 13, negrita, VERDE);
-  y -= 18;
-  if (d.destino) {
-    escribir(d.destino, MARGEN, y, 11, normal);
-    y -= 16;
-  }
-  if (d.urgencia === "prioritaria") {
-    escribir("Atención prioritaria", MARGEN, y, 11, negrita);
-    y -= 16;
-  }
-  y -= 10;
+  // ---- Título y destinatario ----
+  escribir(`Derivación a ${d.especialidad}`, MARGEN, y, 15, negrita, VERDE);
+  y -= 26;
 
-  // ---- Paciente ----
+  // ---- Ficha: destinatario, prioridad y paciente ----
   const anios = edad(d.paciente.nacimiento);
   const ficha: [string, string][] = [
+    ["Destinatario", d.destino || `Servicio de ${d.especialidad}`],
+    ...(d.urgencia === "prioritaria" ? ([["Prioridad", "Atención prioritaria"]] as [string, string][]) : []),
     ["Paciente", `${d.paciente.nombre} ${d.paciente.apellido}`],
     ["DNI", d.paciente.dni || "-"],
     ["Edad", anios !== null ? `${anios} años` : "-"],
     ["Obra social", d.paciente.obraSocial || "Particular"],
   ];
   for (const [rotulo, valor] of ficha) {
+    const lineas = partirEnLineas(soloImprimible(valor, normal), normal, 10.5, ANCHO_UTIL - 92);
     escribir(rotulo, MARGEN, y, 10.5, negrita, GRIS);
-    escribir(valor, MARGEN + 92, y, 10.5, normal);
-    y -= 15;
+    lineas.forEach((l, i) => escribir(l, MARGEN + 92, y - i * 15, 10.5, normal));
+    y -= lineas.length * 15;
   }
   y -= 8;
   pagina.drawLine({ start: { x: MARGEN, y }, end: { x: A4.ancho - MARGEN, y }, thickness: 0.8, color: LINEA });
