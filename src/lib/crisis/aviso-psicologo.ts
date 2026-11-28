@@ -62,7 +62,7 @@ export async function avisarCrisisAlPsicologo(pacienteId: number, paciente: stri
   for (const p of psicologos) {
     if (p.telefono) {
       try {
-        if (await enviarTextoWhatsapp(p.telefono, `Hola ${p.nombre}. ${conContacto}\n— MemoPsy`)) {
+        if (await enviarTextoWhatsapp(p.telefono, whatsappPsicologo(p.nombre, paciente, dia, hora, contacto))) {
           canales.add("por WhatsApp");
         }
       } catch {
@@ -91,10 +91,7 @@ export async function avisarCrisisAlPsicologo(pacienteId: number, paciente: stri
   // Contacto de confianza: solo por WhatsApp (no tiene cuenta en MemoPsy). Si falla, el psicólogo igual recibió el aviso.
   let contactoAvisado: string | null = null;
   if (contacto) {
-    const texto =
-      `Hola ${contacto.nombre}. ${paciente} te eligió como contacto de confianza en MemoPsy y avisó el ${dia} a las ${hora} ` +
-      "que está atravesando un momento difícil. Ya le avisamos a su psicólogo/a. Si podés, comunicate con la persona. " +
-      "Si hay peligro, llamá al 911 o al 0800 999 0091 (salud mental, gratis, las 24 h).\n— MemoPsy";
+    const texto = whatsappContacto(contacto.nombre, paciente, dia, hora);
     try {
       if (await enviarTextoWhatsapp(contacto.telefono, texto)) contactoAvisado = contacto.nombre;
     } catch {
@@ -102,4 +99,41 @@ export async function avisarCrisisAlPsicologo(pacienteId: number, paciente: stri
     }
   }
   return { avisados: psicologos.length, repetido: false, canales: [...canales], contacto: contactoAvisado };
+}
+
+// WhatsApp corto, un dato por renglón, con el mismo estilo que el recordatorio de turno.
+// En WhatsApp *texto* es negrita y "" deja un renglón en blanco.
+function whatsappPsicologo(nombre: string, paciente: string, dia: string, hora: string, contacto: Awaited<ReturnType<typeof contactoDelPaciente>>): string {
+  return [
+    "🚨 *Aviso de crisis*",
+    "",
+    `Hola ${nombre} 👋`,
+    `*${paciente}* pidió ayuda desde MemoPsy.`,
+    "",
+    `📅 *Día:* ${dia}`,
+    `🕐 *Hora:* ${hora}`,
+    ...(contacto ? [`🤝 *Contacto de confianza:* ${contacto.nombre} (${contacto.vinculo}) · ${celularLegible(contacto.telefono)}`] : []),
+    "",
+    "Comunicate con la persona lo antes posible.",
+    "",
+    "— MemoPsy",
+  ].join("\n");
+}
+
+function whatsappContacto(nombre: string, paciente: string, dia: string, hora: string): string {
+  return [
+    "🚨 *Aviso de MemoPsy*",
+    "",
+    `Hola ${nombre} 👋`,
+    `*${paciente}* te eligió como contacto de confianza y pidió ayuda.`,
+    "",
+    `📅 *Día:* ${dia}`,
+    `🕐 *Hora:* ${hora}`,
+    "🩺 Ya le avisamos a su psicólogo/a.",
+    "",
+    "Si podés, comunicate con la persona.",
+    "📞 Si hay peligro: *911* o *0800 999 0091* (salud mental, gratis, 24 h)",
+    "",
+    "— MemoPsy",
+  ].join("\n");
 }
