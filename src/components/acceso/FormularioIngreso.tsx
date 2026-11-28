@@ -44,6 +44,18 @@ export default function FormularioIngreso({ paraPaciente = false }: { paraPacien
   const [cargando, setCargando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
 
+  // Ya hay una cuenta abierta en este navegador (por ejemplo, el psicólogo en otra pestaña):
+  // se avisa que entrar con otra la reemplaza, porque el navegador guarda una sola sesión
+  const [sesionAbierta, setSesionAbierta] = useState<string | null>(null);
+  useEffect(() => {
+    getSession().then((s) => {
+      if (!s?.user?.id) return;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const p = (s.user as any).persona;
+      setSesionAbierta([p?.nombre, p?.apellido].filter(Boolean).join(" ") || s.user.email || "otra cuenta");
+    });
+  }, []);
+
   // Llega desde el otro acceso: el email ya viene escrito
   useEffect(() => {
     const clave = paraPaciente ? EMAIL_PARA_PACIENTES : EMAIL_PARA_CONSULTORIO;
@@ -171,6 +183,12 @@ export default function FormularioIngreso({ paraPaciente = false }: { paraPacien
 
               {error && <p role="alert" className="text-sm text-peligro">{error}</p>}
               {aviso && <p role="status" className="text-sm text-dorado">{aviso}</p>}
+              {sesionAbierta && !aviso && (
+                <p role="status" className="text-sm text-crema/70">
+                  En este navegador ya está abierta la sesión de <strong>{sesionAbierta}</strong>. Si entrás con otra
+                  cuenta, esa se cierra en todas las pestañas. Para usar las dos a la vez, abrí una en ventana de incógnito.
+                </p>
+              )}
 
               <Button type="submit" className="mt-2 h-12 w-full text-base" disabled={cargando}>
                 {cargando && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

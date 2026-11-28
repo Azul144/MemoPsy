@@ -4,6 +4,7 @@
 
 import { SessionProvider } from 'next-auth/react';
 import React from 'react';
+import VigilanteSesion from './VigilanteSesion';
 
 interface Props {
     children: React.ReactNode;
@@ -15,5 +16,11 @@ export default function NextAuthProvider({ children }: Props) {
     // persona vuelve a la pestaña; eso entrega un objeto "session" nuevo, las pantallas que dependen
     // de él vuelven a cargar todo y se pierde lo que se estaba completando (diálogos, formularios).
     // La seguridad no cambia: el middleware valida la sesión en cada pedido al servidor.
-    return <SessionProvider refetchOnWindowFocus={false}>{children}</SessionProvider>;
+    // VigilanteSesion: si en otra pestaña entra otra cuenta (el navegador guarda una sola sesión), avisa y recarga.
+    return (
+        <SessionProvider refetchOnWindowFocus={false}>
+            {children}
+            <VigilanteSesion />
+        </SessionProvider>
+    );
 }
