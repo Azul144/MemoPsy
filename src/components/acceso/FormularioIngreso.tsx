@@ -195,14 +195,11 @@ export default function FormularioIngreso({ paraPaciente = false }: { paraPacien
                 Ingresar
               </Button>
             </form>
-            {paraPaciente ? (
+            {/* El login del consultorio no enlaza al de pacientes: el paciente entra solo por su enlace
+                (/pacientes, el que le llega por WhatsApp o email). Si igual entra por acá, el aviso ES_PACIENTE lo lleva. */}
+            {paraPaciente && (
               <p className="mt-6 text-sm text-crema/60">
                 ¿Todavía no tenés contraseña? Tu consultorio te manda el enlace para crearla a tu email.
-              </p>
-            ) : (
-              <p className="mt-6 text-sm text-crema/60">
-                ¿Sos paciente?{" "}
-                <Link href="/pacientes" className="text-dorado hover:underline">Entrá por el acceso de pacientes</Link>
               </p>
             )}
           </>
