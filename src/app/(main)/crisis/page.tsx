@@ -15,7 +15,7 @@ import { LineasEmergencia, useAvisoCrisis } from "@/components/crisis/aviso-cris
 
 export default function AvisoCrisisPage() {
   const { data: session, status } = useSession()
-  const { estado, error, canales, avisar } = useAvisoCrisis()
+  const { estado, error, canales, contacto, avisar } = useAvisoCrisis()
 
   if (status === "loading") return null
 
@@ -48,6 +48,7 @@ export default function AvisoCrisisPage() {
             Le avisamos que estás pasando un momento difícil{canales.length > 0 ? ` (${canales.join(", ")})` : ""}. Se va a
             comunicar con vos cuando lo vea: no es atención inmediata.
           </p>
+          {contacto && <p className="text-suave">También le avisamos por WhatsApp a {contacto}, tu contacto de confianza.</p>}
           <LineasEmergencia className="rounded-2xl bg-superficie p-4 text-crema" />
         </section>
       ) : (
@@ -75,7 +76,7 @@ export default function AvisoCrisisPage() {
               {error}
             </p>
           )}
-          <p className="text-xs leading-relaxed text-crisis-texto-2">Solo se envía el aviso con el día y la hora. Si estás en peligro ahora, llamá al 911.</p>
+          <p className="text-xs leading-relaxed text-crisis-texto-2">Solo se envía el aviso con el día y la hora. También le llega a tu contacto de confianza, si lo cargaste en Mi cuenta. Si estás en peligro ahora, llamá al 911.</p>
         </section>
       )}
     </main>

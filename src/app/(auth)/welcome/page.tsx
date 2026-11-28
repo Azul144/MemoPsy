@@ -283,6 +283,9 @@ export default function WelcomePage() {
                     <>
                       <p className="font-semibold" role="status">Tu psicólogo/a ya recibió el aviso.</p>
                       <p className="mt-0.5 text-sm text-crisis-texto-2">Se va a comunicar con vos cuando lo vea: no es atención inmediata.</p>
+                      {avisoCrisis.contacto && (
+                        <p className="mt-0.5 text-sm text-crisis-texto-2">También le avisamos por WhatsApp a {avisoCrisis.contacto}.</p>
+                      )}
                     </>
                   ) : (
                     <>

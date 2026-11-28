@@ -26,7 +26,7 @@ async function manejarPOST() {
       { status: 409 },
     )
   }
-  return NextResponse.json({ ok: true, repetido: resultado.repetido, canales: resultado.canales })
+  return NextResponse.json({ ok: true, repetido: resultado.repetido, canales: resultado.canales, contacto: resultado.contacto })
 }
 
 // RF 1.4 - Queda en la auditoría que se envió el aviso

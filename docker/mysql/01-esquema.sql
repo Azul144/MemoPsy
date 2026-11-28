@@ -38,6 +38,19 @@ CREATE TABLE `auditoria` (
   KEY `idx_auditoria_accion` (`accion`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+CREATE TABLE `contacto_confianza` (
+  `id_contacto_confianza` int NOT NULL AUTO_INCREMENT,
+  `id_paciente` int NOT NULL,
+  `nombre` varchar(100) NOT NULL,
+  `vinculo` varchar(50) NOT NULL,
+  `telefono` varchar(20) NOT NULL,
+  `consentimiento` datetime NOT NULL,
+  `fecha_actualizacion` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_contacto_confianza`),
+  UNIQUE KEY `uq_contacto_confianza_paciente` (`id_paciente`),
+  CONSTRAINT `fk_contacto_confianza_paciente` FOREIGN KEY (`id_paciente`) REFERENCES `paciente` (`id_paciente`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `estado` (
   `id_estado` int NOT NULL AUTO_INCREMENT,
   `nombre` varchar(100) NOT NULL,

@@ -2,17 +2,21 @@
 // RF 4.3 - Aviso de crisis al psicólogo. El paciente que inició sesión toca «Avisar a mi psicólogo/a»
 // (un solo toque, sin elegir qué le pasa). Le llega al profesional por la campanita de MemoPsy, por WhatsApp
 // (si tiene celular cargado) y por email (si tiene casilla real), con el día y la hora.
+// Si el paciente cargó un contacto de confianza en Mi cuenta, a esa persona también le llega un WhatsApp.
+// Nunca se manda el motivo: solo quién avisó, el día y la hora.
 import { Like, MoreThan } from "typeorm";
 import { initializeDatabase } from "@/lib/database";
 import { NotificacionEntity } from "@/entities";
 import { enviarEmail } from "@/lib/email/brevo";
 import { enviarTextoWhatsapp } from "@/lib/whatsapp";
 import { psicologosDelPaciente } from "@/lib/whatsapp/alerta-crisis";
+import { celularLegible, contactoDelPaciente } from "./contacto-confianza";
 
 // Si el paciente vuelve a avisar en este lapso, no se repite el aviso
 const MINUTOS_SIN_REPETIR = 10;
 
-export type ResultadoAviso = { avisados: number; repetido: boolean; canales: string[] };
+// contacto: nombre del contacto de confianza al que se le mandó el WhatsApp (null si no tiene o no salió)
+export type ResultadoAviso = { avisados: number; repetido: boolean; canales: string[]; contacto: string | null };
 
 function fechaYHora(fecha: Date) {
   const zona = { timeZone: "America/Argentina/Buenos_Aires" } as const;
@@ -25,13 +29,18 @@ function fechaYHora(fecha: Date) {
 
 export async function avisarCrisisAlPsicologo(pacienteId: number, paciente: string): Promise<ResultadoAviso> {
   const psicologos = await psicologosDelPaciente(pacienteId);
-  if (psicologos.length === 0) return { avisados: 0, repetido: false, canales: [] };
+  if (psicologos.length === 0) return { avisados: 0, repetido: false, canales: [], contacto: null };
 
   const ahora = new Date();
   const { dia, hora } = fechaYHora(ahora);
   const titulo = "Aviso de crisis de un paciente";
   const inicio = `${paciente} te avisó desde MemoPsy`;
   const mensaje = `${inicio} el ${dia} a las ${hora} que está atravesando un momento difícil. Comunicate con la persona lo antes posible.`;
+  const contacto = await contactoDelPaciente(pacienteId);
+  // El psicólogo ve a quién más se le avisó, por si necesita comunicarse con esa persona
+  const conContacto = contacto
+    ? `${mensaje} También le avisamos a su contacto de confianza: ${contacto.nombre} (${contacto.vinculo}), cel. ${celularLegible(contacto.telefono)}.`
+    : mensaje;
 
   const dataSource = await initializeDatabase();
   const repo = dataSource.getRepository(NotificacionEntity);
@@ -43,17 +52,17 @@ export async function avisarCrisisAlPsicologo(pacienteId: number, paciente: stri
     order: { fecha: "DESC" },
   });
   if (previo) {
-    return { avisados: psicologos.length, repetido: true, canales: [] };
+    return { avisados: psicologos.length, repetido: true, canales: [], contacto: null };
   }
 
-  await repo.insert(psicologos.map((p) => ({ usuarioId: p.usuarioId, sesionId: null, tipo: "CRISIS", titulo, mensaje })));
+  await repo.insert(psicologos.map((p) => ({ usuarioId: p.usuarioId, sesionId: null, tipo: "CRISIS", titulo, mensaje: conContacto.slice(0, 500) })));
   const canales = new Set<string>(["en MemoPsy"]);
 
   // WhatsApp y email son canales extra: si no están configurados o fallan, queda el aviso interno
   for (const p of psicologos) {
     if (p.telefono) {
       try {
-        if (await enviarTextoWhatsapp(p.telefono, `Hola ${p.nombre}. ${mensaje}\n— MemoPsy`)) {
+        if (await enviarTextoWhatsapp(p.telefono, `Hola ${p.nombre}. ${conContacto}\n— MemoPsy`)) {
           canales.add("por WhatsApp");
         }
       } catch {
@@ -69,7 +78,7 @@ export async function avisarCrisisAlPsicologo(pacienteId: number, paciente: stri
           <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px;">
             <h2 style="color: #B42318; margin-top: 0;">${titulo}</h2>
             <p>Hola ${p.nombre}:</p>
-            <p>${mensaje}</p>
+            <p>${conContacto}</p>
             <p style="font-size: 13px; color: #555;">Este aviso también figura en la campanita de MemoPsy.</p>
           </div>`,
       });
@@ -78,5 +87,19 @@ export async function avisarCrisisAlPsicologo(pacienteId: number, paciente: stri
       console.error("No se pudo enviar por email el aviso de crisis");
     }
   }
-  return { avisados: psicologos.length, repetido: false, canales: [...canales] };
+
+  // Contacto de confianza: solo por WhatsApp (no tiene cuenta en MemoPsy). Si falla, el psicólogo igual recibió el aviso.
+  let contactoAvisado: string | null = null;
+  if (contacto) {
+    const texto =
+      `Hola ${contacto.nombre}. ${paciente} te eligió como contacto de confianza en MemoPsy y avisó el ${dia} a las ${hora} ` +
+      "que está atravesando un momento difícil. Ya le avisamos a su psicólogo/a. Si podés, comunicate con la persona. " +
+      "Si hay peligro, llamá al 911 o al 0800 999 0091 (salud mental, gratis, las 24 h).\n— MemoPsy";
+    try {
+      if (await enviarTextoWhatsapp(contacto.telefono, texto)) contactoAvisado = contacto.nombre;
+    } catch {
+      console.error("No se pudo enviar por WhatsApp el aviso de crisis al contacto de confianza");
+    }
+  }
+  return { avisados: psicologos.length, repetido: false, canales: [...canales], contacto: contactoAvisado };
 }

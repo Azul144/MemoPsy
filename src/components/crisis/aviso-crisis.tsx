@@ -14,6 +14,8 @@ export function useAvisoCrisis() {
   const [estado, setEstado] = useState<EstadoAviso>("listo")
   const [error, setError] = useState("")
   const [canales, setCanales] = useState<string[]>([])
+  // Nombre del contacto de confianza al que también le llegó el WhatsApp (null si no tiene)
+  const [contacto, setContacto] = useState<string | null>(null)
 
   const avisar = async () => {
     if (estado === "enviando") return
@@ -28,6 +30,7 @@ export function useAvisoCrisis() {
         return
       }
       setCanales(Array.isArray(datos.canales) ? datos.canales : [])
+      setContacto(typeof datos.contacto === "string" ? datos.contacto : null)
       setEstado("enviado")
     } catch {
       setError("No se pudo enviar el aviso. Revisá tu conexión.")
@@ -35,7 +38,7 @@ export function useAvisoCrisis() {
     }
   }
 
-  return { estado, error, canales, avisar, reiniciar: () => setEstado("listo") }
+  return { estado, error, canales, contacto, avisar, reiniciar: () => setEstado("listo") }
 }
 
 // Teléfonos de emergencia, después de avisar: el psicólogo puede tardar en ver el aviso.

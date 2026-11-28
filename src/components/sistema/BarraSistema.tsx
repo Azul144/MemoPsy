@@ -127,6 +127,9 @@ export default function BarraSistema() {
                           <Check className="h-5 w-5" aria-hidden="true" />
                           Tu psicólogo/a ya recibió el aviso.
                         </p>
+                        {avisoCrisis.contacto && (
+                          <p className="mt-1 text-sm text-suave">También le avisamos por WhatsApp a {avisoCrisis.contacto}.</p>
+                        )}
                         <LineasEmergencia className="mt-2" textoClassName="font-normal text-suave" />
                       </div>
                     ) : (

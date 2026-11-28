@@ -8,6 +8,7 @@ import InputPassword from "@/components/acceso/InputPassword";
 import RequisitosPassword from "@/components/acceso/RequisitosPassword";
 import EncabezadoPagina from "@/components/sistema/EncabezadoPagina";
 import TarjetaFotoPerfil from "@/components/sistema/TarjetaFotoPerfil";
+import TarjetaContactoConfianza from "@/components/crisis/TarjetaContactoConfianza";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -174,6 +175,8 @@ export default function MiCuentaPage() {
                 Guardar mis datos
               </Button>
             </form>
+
+            {datos.esPaciente && <TarjetaContactoConfianza />}
 
             <form onSubmit={cambiarContrasena} className="h-fit space-y-4 rounded-2xl border border-borde bg-card p-5">
               <h2 className="text-lg font-semibold text-dorado">Cambiar contraseña</h2>

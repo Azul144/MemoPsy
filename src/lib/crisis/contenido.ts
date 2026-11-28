@@ -21,3 +21,6 @@ export const LINEAS_EMERGENCIA: LineaAyuda[] = [
   { numero: "911", marcar: "911", nombre: "Emergencias", corto: "Emergencias" },
   { numero: "0800 999 0091", marcar: "08009990091", nombre: "Línea nacional de salud mental, gratuita, 24 h", corto: "Salud mental · gratis, las 24 h" },
 ]
+
+// Contacto de confianza: qué es del paciente la persona a la que se le avisa (se muestra en Mi cuenta)
+export const VINCULOS = ["Madre", "Padre", "Hermano/a", "Pareja", "Hijo/a", "Amigo/a", "Otro familiar", "Otro"] as const
