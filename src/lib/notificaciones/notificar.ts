@@ -262,13 +262,22 @@ async function crearRecordatorios(usuario: UsuarioConRol): Promise<void> {
       });
       if (!sesion) continue;
       const conQuien = await contraparte(manager, sesion);
-      const modalidad = sesion.modalidad?.nombre ? ` (${sesion.modalidad.nombre.toLowerCase()})` : "";
+      // Un dato por renglón (la campanita respeta los saltos de línea):
+      //   Tenés turno con Martín Acosta.
+      //   Vie 27/11 · 19:00 h
+      //   Presencial
+      const [dia, hora] = fechaTurno(sesion.fechaHoraInicio).split(" a las ");
+      const lineas = [
+        `Tenés turno${conQuien[p.rol]}.`,
+        `${dia.charAt(0).toUpperCase()}${dia.slice(1)} · ${hora} h`,
+        ...(sesion.modalidad?.nombre ? [sesion.modalidad.nombre] : []),
+      ];
       avisos.push({
         usuarioId,
         sesionId: Number(p.id),
         tipo: "RECORDATORIO" as TipoNotificacion,
         titulo: "Recordatorio de turno",
-        mensaje: `Tenés turno${conQuien[p.rol]} el ${fechaTurno(sesion.fechaHoraInicio)}${modalidad}.`,
+        mensaje: lineas.join("\n"),
       });
     }
     if (avisos.length > 0) await manager.insert(NotificacionEntity, avisos);
