@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Bell, CalendarCheck, CalendarClock, CalendarX, CircleCheck, ClipboardCheck, HeartHandshake, MessageSquare, RefreshCw, Wallet } from "lucide-react";
+import { Bell, CalendarCheck, CalendarClock, CalendarX, CircleCheck, ClipboardCheck, HeartHandshake, MessageSquare, Stethoscope, RefreshCw, Wallet } from "lucide-react";
 
 interface Notificacion {
   id: string;
@@ -30,6 +30,7 @@ const ICONOS: Record<string, { icono: typeof Bell; color: string }> = {
   CRISIS: { icono: HeartHandshake, color: "text-peligro" },
   SESION_REALIZADA: { icono: CircleCheck, color: "text-exito" },
   PAGO_REGISTRADO: { icono: Wallet, color: "text-dorado" },
+  DERIVACION: { icono: Stethoscope, color: "text-dorado" },
 };
 
 function haceCuanto(fechaIso: string): string {

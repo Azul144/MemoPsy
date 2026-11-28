@@ -20,6 +20,7 @@ import {
   type Seguimiento,
 } from "@/components/informes/tipos-seguimiento"
 import { GaleriaImagenes } from "@/components/informes/ImagenesNota"
+import MisDerivaciones from "@/components/derivaciones/MisDerivaciones"
 
 const fechaSesion = (iso: string) => format(parseISO(iso), "EEEE d 'de' MMMM", { locale: es })
 const fechaHora = (iso: string) => format(parseISO(iso), "EEEE d 'de' MMMM 'a las' HH:mm", { locale: es })
@@ -64,6 +65,9 @@ export default function MisSeguimientosPage() {
           volverA="/welcome"
           textoVolver="Volver al inicio"
         />
+
+        {/* Derivaciones a otros profesionales (solo aparece si tiene alguna) */}
+        <MisDerivaciones />
 
         {cargando ? (
           <div className="flex justify-center py-12">

@@ -1,12 +1,14 @@
 // src/app/(main)/informes/historias/[id]/page.tsx
 // Historia clínica de un paciente ([id] = id del paciente): admisión, evolución y cierre.
 // La evolución no se escribe acá: son las notas clínicas del psicólogo sobre este paciente.
+// Abajo, las derivaciones a otros profesionales (Ley 461 de Formosa, art. 11 b).
 "use client";
 
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, Download, Flag, Loader2, Lock, NotebookPen, Save } from "lucide-react";
 import EncabezadoPagina from "@/components/sistema/EncabezadoPagina";
+import SeccionDerivaciones from "@/components/derivaciones/SeccionDerivaciones";
 import DictadoVoz from "@/components/sistema/DictadoVoz";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -397,6 +399,13 @@ export default function HistoriaClinicaPage({ params }: { params: Promise<{ id: 
             </Button>
           </div>
         </form>
+
+        {/* Fuera del formulario: cada derivación se guarda sola, con sus propios botones */}
+        {tieneHistoria && (
+          <div className="mt-6">
+            <SeccionDerivaciones pacienteId={id} numero={5} />
+          </div>
+        )}
       </main>
     </div>
   );

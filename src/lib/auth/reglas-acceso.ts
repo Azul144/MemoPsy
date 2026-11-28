@@ -178,6 +178,15 @@ export const REGLAS_API: Regla[] = [
   { ruta: "/api/historias-clinicas/[id]", metodos: ["GET", "PUT"], permisos: HISTORIA_CLINICA },
   { ruta: "/api/historias-clinicas/[id]/pdf", metodos: ["GET"], permisos: HISTORIA_CLINICA },
 
+  // Derivación a otro profesional (Ley 461 de Formosa, art. 11 b). La lista y la carta las ven también los pacientes:
+  // las rutas validan que sea el psicólogo que derivó o el paciente derivado.
+  { ruta: "/api/derivaciones", metodos: ["GET"], permisos: "cualquiera" },
+  { ruta: "/api/derivaciones", metodos: ["POST"], permisos: HISTORIA_CLINICA },
+  { ruta: "/api/derivaciones/[id]", metodos: ["PATCH"], permisos: HISTORIA_CLINICA },
+  { ruta: "/api/derivaciones/[id]/pdf", metodos: ["GET"], permisos: "cualquiera" },
+  { ruta: "/api/derivaciones/[id]/adjuntos", metodos: ["POST"], permisos: HISTORIA_CLINICA },
+  { ruta: "/api/derivaciones/[id]/adjuntos/[id]", metodos: ["GET", "DELETE"], permisos: HISTORIA_CLINICA },
+
   // Auditoría (RF 1.4): solo lectura
   { ruta: "/api/auditoria", metodos: ["GET"], permisos: ["Ver Auditoría"] },
 ];

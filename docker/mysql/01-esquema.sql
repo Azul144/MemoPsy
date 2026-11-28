@@ -51,6 +51,42 @@ CREATE TABLE `contacto_confianza` (
   CONSTRAINT `fk_contacto_confianza_paciente` FOREIGN KEY (`id_paciente`) REFERENCES `paciente` (`id_paciente`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+CREATE TABLE `derivacion` (
+  `id_derivacion` int NOT NULL AUTO_INCREMENT,
+  `id_paciente` int NOT NULL,
+  `id_psicologo` int NOT NULL,
+  `especialidad` varchar(60) NOT NULL,
+  `destino` text,
+  `motivo` text NOT NULL,
+  `sugerencia` text,
+  `urgencia` varchar(12) NOT NULL DEFAULT 'normal',
+  `consentimiento` datetime NOT NULL,
+  `estado` varchar(12) NOT NULL DEFAULT 'pendiente',
+  `fecha_turno` date DEFAULT NULL,
+  `conclusion` text,
+  `visible_paciente` tinyint(1) NOT NULL DEFAULT '1',
+  `aviso_pendiente` tinyint(1) NOT NULL DEFAULT '0',
+  `fecha_creacion` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `fecha_actualizacion` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_derivacion`),
+  KEY `idx_derivacion_paciente` (`id_paciente`,`id_psicologo`),
+  KEY `idx_derivacion_estado` (`id_psicologo`,`estado`),
+  CONSTRAINT `fk_derivacion_paciente` FOREIGN KEY (`id_paciente`) REFERENCES `paciente` (`id_paciente`) ON DELETE CASCADE,
+  CONSTRAINT `fk_derivacion_psicologo` FOREIGN KEY (`id_psicologo`) REFERENCES `psicologo` (`id_psicologo`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `derivacion_adjunto` (
+  `id_derivacion_adjunto` int NOT NULL AUTO_INCREMENT,
+  `id_derivacion` int NOT NULL,
+  `nombre` varchar(255) NOT NULL,
+  `tipo_mime` varchar(50) NOT NULL,
+  `datos` longblob NOT NULL,
+  `fecha_creacion` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_derivacion_adjunto`),
+  KEY `idx_derivacion_adjunto` (`id_derivacion`),
+  CONSTRAINT `fk_derivacion_adjunto` FOREIGN KEY (`id_derivacion`) REFERENCES `derivacion` (`id_derivacion`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `estado` (
   `id_estado` int NOT NULL AUTO_INCREMENT,
   `nombre` varchar(100) NOT NULL,

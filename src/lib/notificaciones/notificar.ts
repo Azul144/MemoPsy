@@ -9,6 +9,7 @@
 import type { EntityManager } from "typeorm";
 import { initializeDatabase } from "@/lib/database";
 import { NotificacionEntity, PacienteTieneSesionEntity, SesionEntity } from "@/entities";
+import { DIAS_AVISO_PENDIENTE, derivacionesPendientesParaAvisar } from "@/lib/derivaciones/datos";
 
 // SEGUIMIENTO: el psicólogo compartió un informe de seguimiento (RF 2.4)
 // RESPUESTA_ACTIVIDAD: el paciente respondió una actividad del informe
@@ -18,7 +19,7 @@ import { NotificacionEntity, PacienteTieneSesionEntity, SesionEntity } from "@/e
 // PAGO_REGISTRADO: se cargó el pago de una sesión ya realizada; se avisa a recepción (RF 3.5)
 export type TipoNotificacion =
   | "REPROGRAMACION" | "CANCELACION" | "RECORDATORIO" | "SEGUIMIENTO" | "RESPUESTA_ACTIVIDAD" | "CONFIRMACION" | "CRISIS"
-  | "SESION_REALIZADA" | "PAGO_REGISTRADO";
+  | "SESION_REALIZADA" | "PAGO_REGISTRADO" | "DERIVACION";
 
 const ZONA_HORARIA = "America/Argentina/Buenos_Aires";
 const HORAS_RECORDATORIO = 24;
@@ -227,7 +228,9 @@ export async function generarRecordatorios(usuario: UsuarioConRol): Promise<void
   const usuarioId = Number(usuario.id);
   const anterior = enCurso.get(usuarioId);
   if (anterior) return anterior;
-  const pedido = crearRecordatorios(usuario).finally(() => enCurso.delete(usuarioId));
+  const pedido = crearRecordatorios(usuario)
+    .then(() => (usuario.psicologoId ? avisarDerivacionesPendientes(usuarioId, String(usuario.psicologoId)) : undefined))
+    .finally(() => enCurso.delete(usuarioId));
   enCurso.set(usuarioId, pedido);
   return pedido;
 }
@@ -283,6 +286,27 @@ async function crearRecordatorios(usuario: UsuarioConRol): Promise<void> {
     if (avisos.length > 0) await manager.insert(NotificacionEntity, avisos);
   } catch {
     console.error("No se pudieron generar los recordatorios de turnos");
+  }
+}
+
+// Derivaciones a otro profesional que siguen «Pendiente» después de 30 días: un aviso por cada una
+async function avisarDerivacionesPendientes(usuarioId: number, psicologoId: string): Promise<void> {
+  try {
+    const dataSource = await initializeDatabase();
+    const pendientes = await derivacionesPendientesParaAvisar(dataSource, psicologoId);
+    if (pendientes.length === 0) return;
+    await dataSource.manager.insert(
+      NotificacionEntity,
+      pendientes.map((d) => ({
+        usuarioId,
+        sesionId: null,
+        tipo: "DERIVACION" as TipoNotificacion,
+        titulo: "Derivación pendiente",
+        mensaje: `La derivación de ${d.paciente} a ${d.especialidad} sigue pendiente.\nHace ${DIAS_AVISO_PENDIENTE} días que no tiene novedades.`,
+      })),
+    );
+  } catch {
+    console.error("No se pudieron revisar las derivaciones pendientes");
   }
 }
 
