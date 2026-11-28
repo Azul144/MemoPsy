@@ -41,15 +41,22 @@ export async function avisarCrisisAlPsicologo(pacienteId: number, paciente: stri
 
   const ahora = new Date();
   const { dia, hora } = fechaYHora(ahora);
-  // Campanita y email: corto y al grano ("Azul Coronel pidió ayuda el sáb 28/11 a las 19:55. ...")
+  // Campanita y email: un dato por renglón
+  //   Azul Coronel pidió ayuda.
+  //   Sáb 28/11 · 19:55 h
+  //   Contacto de confianza: Yanel (Hermano/a) · 3704709686
+  //   Comunicate lo antes posible.
   const titulo = "Aviso de crisis";
   const inicio = `${paciente} pidió ayuda`;
-  const mensaje = `${inicio} el ${diaCorto(ahora)} a las ${hora}. Comunicate lo antes posible.`;
+  const cuando = diaCorto(ahora);
   const contacto = await contactoDelPaciente(pacienteId);
   // El psicólogo ve a quién más se le avisó, por si necesita comunicarse con esa persona
-  const conContacto = contacto
-    ? `${mensaje} Contacto de confianza: ${contacto.nombre} (${contacto.vinculo}), ${celularLegible(contacto.telefono)}.`
-    : mensaje;
+  const conContacto = [
+    `${inicio}.`,
+    `${cuando.charAt(0).toUpperCase()}${cuando.slice(1)} · ${hora} h`,
+    ...(contacto ? [`Contacto de confianza: ${contacto.nombre} (${contacto.vinculo}) · ${celularLegible(contacto.telefono)}`] : []),
+    "Comunicate lo antes posible.",
+  ].join("\n");
 
   const dataSource = await initializeDatabase();
   const repo = dataSource.getRepository(NotificacionEntity);
@@ -87,7 +94,7 @@ export async function avisarCrisisAlPsicologo(pacienteId: number, paciente: stri
           <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px;">
             <h2 style="color: #B42318; margin-top: 0;">${titulo}</h2>
             <p>Hola ${p.nombre}:</p>
-            <p>${conContacto}</p>
+            <p>${conContacto.replace(/\n/g, "<br>")}</p>
             <p style="font-size: 13px; color: #555;">Este aviso también figura en la campanita de MemoPsy.</p>
           </div>`,
       });

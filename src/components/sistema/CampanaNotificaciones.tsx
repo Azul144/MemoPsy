@@ -135,7 +135,7 @@ export default function CampanaNotificaciones() {
                     <Icono className={`mt-0.5 h-5 w-5 shrink-0 ${color}`} />
                     <div className="min-w-0">
                       <p className="text-sm font-semibold">{n.titulo}</p>
-                      <p className="text-sm leading-snug text-crema/80">{n.mensaje}</p>
+                      <p className="whitespace-pre-line text-sm leading-snug text-crema/80">{n.mensaje}</p>
                       <p className="mt-1 text-xs text-crema/50">{haceCuanto(n.fecha)}</p>
                     </div>
                   </li>
