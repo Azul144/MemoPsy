@@ -27,19 +27,28 @@ function fechaYHora(fecha: Date) {
   };
 }
 
+// "sáb 28/11"
+function diaCorto(fecha: Date) {
+  const zona = { timeZone: "America/Argentina/Buenos_Aires" } as const;
+  const semana = fecha.toLocaleDateString("es-AR", { ...zona, weekday: "short" }).replace(".", "");
+  const diaMes = fecha.toLocaleDateString("es-AR", { ...zona, day: "numeric", month: "numeric" });
+  return `${semana} ${diaMes}`;
+}
+
 export async function avisarCrisisAlPsicologo(pacienteId: number, paciente: string): Promise<ResultadoAviso> {
   const psicologos = await psicologosDelPaciente(pacienteId);
   if (psicologos.length === 0) return { avisados: 0, repetido: false, canales: [], contacto: null };
 
   const ahora = new Date();
   const { dia, hora } = fechaYHora(ahora);
-  const titulo = "Aviso de crisis de un paciente";
-  const inicio = `${paciente} te avisó desde MemoPsy`;
-  const mensaje = `${inicio} el ${dia} a las ${hora} que está atravesando un momento difícil. Comunicate con la persona lo antes posible.`;
+  // Campanita y email: corto y al grano ("Azul Coronel pidió ayuda el sáb 28/11 a las 19:55. ...")
+  const titulo = "Aviso de crisis";
+  const inicio = `${paciente} pidió ayuda`;
+  const mensaje = `${inicio} el ${diaCorto(ahora)} a las ${hora}. Comunicate lo antes posible.`;
   const contacto = await contactoDelPaciente(pacienteId);
   // El psicólogo ve a quién más se le avisó, por si necesita comunicarse con esa persona
   const conContacto = contacto
-    ? `${mensaje} También le avisamos a su contacto de confianza: ${contacto.nombre} (${contacto.vinculo}), cel. ${celularLegible(contacto.telefono)}.`
+    ? `${mensaje} Contacto de confianza: ${contacto.nombre} (${contacto.vinculo}), ${celularLegible(contacto.telefono)}.`
     : mensaje;
 
   const dataSource = await initializeDatabase();
