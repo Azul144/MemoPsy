@@ -63,6 +63,8 @@ export const REGLAS_API: Regla[] = [
   { ruta: "/api/usuarios/me", metodos: ["GET", "PUT"], permisos: "cualquiera" },
   { ruta: "/api/usuarios/me/contrasena", metodos: ["POST"], permisos: "cualquiera" },
   { ruta: "/api/usuarios/me/foto", metodos: ["GET", "PUT", "DELETE"], permisos: "cualquiera" },
+  // Contacto de confianza: la ruta valida además que sea un paciente y toca solo el suyo
+  { ruta: "/api/usuarios/me/contacto-confianza", metodos: ["GET", "PUT", "DELETE"], permisos: "cualquiera" },
 
   // Usuarios
   { ruta: "/api/usuarios", metodos: ["GET"], permisos: VER_USUARIOS },
