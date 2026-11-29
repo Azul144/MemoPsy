@@ -75,12 +75,12 @@ async function manejarPOST(request: NextRequest) {
       urgencia: d.urgencia,
       visiblePaciente: d.visiblePaciente,
     });
-    // El paciente se entera y descarga la carta desde Mis seguimientos (sin el motivo en el aviso)
+    // El paciente se entera y descarga la carta desde Mi tratamiento (sin el motivo en el aviso)
     if (d.visiblePaciente) {
       await notificarPacientes([d.pacienteId], {
         tipo: "DERIVACION",
         titulo: "Derivación a otro profesional",
-        mensaje: `Tu psicólogo/a te derivó a ${d.especialidad}.\nDescargá la carta en Mis seguimientos → Derivaciones y llevala al turno.`,
+        mensaje: `Tu psicólogo/a te derivó a ${d.especialidad}.\nDescargá la carta en Mi tratamiento → Derivaciones y llevala al turno.`,
       });
     }
     return NextResponse.json({ id }, { status: 201 });

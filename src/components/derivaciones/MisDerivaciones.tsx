@@ -1,5 +1,5 @@
 // src/components/derivaciones/MisDerivaciones.tsx
-// Pestaña «Derivaciones» de Mis seguimientos: a qué especialidad derivaron al paciente, el estado y la carta
+// Pestaña «Derivaciones» de Mi tratamiento: a qué especialidad derivaron al paciente, el estado y la carta
 // para llevar al turno. No ve el motivo clínico en la pantalla (va en la carta, que es para el otro profesional).
 "use client";
 

@@ -71,7 +71,7 @@ export default function MisSeguimientosPage() {
     <div className="min-h-screen">
       <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
         <EncabezadoPagina
-          titulo="Mis seguimientos"
+          titulo="Mi tratamiento"
           descripcion={
             pestana === "seguimientos"
               ? "Tus seguimientos anteriores: lo que trabajaste en cada sesión y lo que te dejó tu psicólogo/a."
