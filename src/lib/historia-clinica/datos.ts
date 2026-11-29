@@ -12,6 +12,7 @@ import {
   type CampoTextoHistoria,
   type MotivoCierre,
 } from "@/entities";
+import { MOTIVOS_PRINCIPALES, type MotivoPrincipal } from "./apartados";
 
 export interface PacienteDeHistoria {
   pacienteId: string;
@@ -137,6 +138,7 @@ export type DatosHistoria = Partial<Record<CampoTextoHistoria, string | null>> &
   fechaConsentimiento: string | null;
   fechaCierre: string | null;
   motivoCierre: MotivoCierre | null;
+  motivoPrincipal: MotivoPrincipal | null;
 };
 
 // Valida lo que llega del formulario; devuelve los datos limpios o el mensaje de error
@@ -153,6 +155,7 @@ export function validarHistoria(body: any): { datos: DatosHistoria } | { error: 
     fechaConsentimiento: fecha(body.fechaConsentimiento),
     fechaCierre: fecha(body.fechaCierre),
     motivoCierre: MOTIVOS_CIERRE.includes(body.motivoCierre) ? body.motivoCierre : null,
+    motivoPrincipal: MOTIVOS_PRINCIPALES.includes(body.motivoPrincipal) ? body.motivoPrincipal : null,
   };
   for (const campo of CAMPOS_TEXTO_HISTORIA) {
     const valor = typeof body[campo] === "string" ? body[campo].trim() : "";

@@ -16,6 +16,7 @@ import ModalDesactivarMfa from "@/components/mfa/ModalDesactivarMfa";
 import toast from "react-hot-toast";
 import LogoMemoPsy from "@/components/comunes/LogoMemoPsy"
 import FotoPerfil from "@/components/sistema/FotoPerfil";
+import PanelEstadisticas from "@/components/estadisticas/PanelEstadisticas";
 import { LineasEmergencia, useAvisoCrisis } from "@/components/crisis/aviso-crisis";
 
 export default function WelcomePage() {
@@ -353,6 +354,8 @@ export default function WelcomePage() {
                 </p>
               </div>
             )}
+            {/* Estadísticas privadas del psicólogo, debajo de sus módulos */}
+            {session.user.psicologoId && <PanelEstadisticas />}
           </section>
 
           {/* Cuenta */}

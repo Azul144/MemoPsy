@@ -19,10 +19,13 @@ import {
   CAMPOS_IDENTIFICACION,
   CAMPOS_TEXTO_HISTORIA,
   MOTIVOS_CIERRE,
+  MOTIVOS_PRINCIPALES,
   NOMBRE_MOTIVO_CIERRE,
+  NOMBRE_MOTIVO_PRINCIPAL,
   edadEn,
   type CampoTextoHistoria,
   type MotivoCierre,
+  type MotivoPrincipal,
 } from "@/lib/historia-clinica/apartados";
 
 interface DatosPagina {
@@ -43,6 +46,7 @@ interface DatosPagina {
     fechaConsentimiento: string | null;
     fechaCierre: string | null;
     motivoCierre: MotivoCierre | null;
+    motivoPrincipal: MotivoPrincipal | null;
   }) | null;
   evoluciones: { id: string; titulo: string; contenido: string; fecha: string }[];
 }
@@ -53,6 +57,7 @@ type Formulario = Record<CampoTextoHistoria, string> & {
   fechaConsentimiento: string;
   fechaCierre: string;
   motivoCierre: MotivoCierre | "";
+  motivoPrincipal: MotivoPrincipal | "";
 };
 
 const hoy = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
@@ -77,6 +82,7 @@ function formularioDesde(historia: DatosPagina["historia"]): Formulario {
     fechaConsentimiento: historia?.fechaConsentimiento?.slice(0, 10) ?? "",
     fechaCierre: historia?.fechaCierre?.slice(0, 10) ?? "",
     motivoCierre: historia?.motivoCierre ?? "",
+    motivoPrincipal: historia?.motivoPrincipal ?? "",
   };
 }
 
@@ -150,6 +156,7 @@ export default function HistoriaClinicaPage({ params }: { params: Promise<{ id: 
           fechaConsentimiento: form.fechaConsentimiento || null,
           fechaCierre: form.fechaCierre || null,
           motivoCierre: form.motivoCierre || null,
+          motivoPrincipal: form.motivoPrincipal || null,
         }),
       });
       const d = await r.json().catch(() => ({}));
@@ -270,6 +277,23 @@ export default function HistoriaClinicaPage({ params }: { params: Promise<{ id: 
           </Seccion>
 
           <Seccion numero={2} titulo="Admisión" descripcion="Podés escribir o dictar cada apartado.">
+            <div className="max-w-sm space-y-2">
+              <Label htmlFor="motivoPrincipal" className="text-texto-2">Motivo principal de consulta</Label>
+              <select
+                id="motivoPrincipal"
+                value={form.motivoPrincipal}
+                onChange={(e) => cambiar("motivoPrincipal", e.target.value as MotivoPrincipal | "")}
+                className={`h-10 w-full rounded-md border px-3 text-sm ${estiloCampo}`}
+              >
+                <option value="">Sin indicar</option>
+                {MOTIVOS_PRINCIPALES.map((m) => (
+                  <option key={m} value={m}>
+                    {NOMBRE_MOTIVO_PRINCIPAL[m]}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-tenue">Se usa para tus estadísticas. El detalle va en el motivo de consulta y la impresión diagnóstica.</p>
+            </div>
             {APARTADOS_ADMISION.map(({ campo, titulo, ayuda }) => (
               <div key={campo} className="space-y-2">
                 <Label htmlFor={campo} className="text-texto-2">{titulo}</Label>

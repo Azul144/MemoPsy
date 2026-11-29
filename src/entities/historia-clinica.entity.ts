@@ -7,7 +7,7 @@ import { BaseEntity } from "./base-entity";
 import { PacienteEntity } from "./paciente.entity";
 import { PsicologoEntity } from "./psicologo.entity";
 import { columnaCifrada } from "../lib/auth/columna-cifrada";
-import type { MotivoCierre } from "../lib/historia-clinica/apartados";
+import type { MotivoCierre, MotivoPrincipal } from "../lib/historia-clinica/apartados";
 
 export { MOTIVOS_CIERRE, CAMPOS_TEXTO_HISTORIA, type MotivoCierre, type CampoTextoHistoria } from "../lib/historia-clinica/apartados";
 
@@ -37,6 +37,9 @@ export class HistoriaClinicaEntity extends BaseEntity {
   @Column(texto("derivado_por")) derivadoPor: string | null;
 
   @Column(texto("motivo_consulta")) motivoConsulta: string | null;
+  // Código de la lista MOTIVOS_PRINCIPALES (sin cifrar: no tiene detalle clínico y se usa para la estadística)
+  @Column({ name: "motivo_principal", type: "varchar", length: 20, nullable: true })
+  motivoPrincipal: MotivoPrincipal | null;
   @Column(texto("historia_problema")) historiaProblema: string | null;
   @Column(texto("antecedentes_personales")) antecedentesPersonales: string | null;
   @Column(texto("antecedentes_familiares")) antecedentesFamiliares: string | null;

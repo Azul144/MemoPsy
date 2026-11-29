@@ -105,6 +105,7 @@ CREATE TABLE `historia_clinica` (
   `contacto_emergencia` text,
   `derivado_por` text,
   `motivo_consulta` text,
+  `motivo_principal` varchar(20) DEFAULT NULL,
   `historia_problema` text,
   `antecedentes_personales` text,
   `antecedentes_familiares` text,

@@ -12,6 +12,37 @@ export const NOMBRE_MOTIVO_CIERRE: Record<MotivoCierre, string> = {
   OTRO: "Otro",
 };
 
+// Motivo principal de consulta, de una lista corta: es lo que cuenta la estadística del psicólogo.
+// La impresión diagnóstica sigue siendo texto libre y cifrado.
+export const MOTIVOS_PRINCIPALES = [
+  "ANSIEDAD",
+  "DEPRESION",
+  "ESTRES",
+  "DUELO",
+  "VINCULOS",
+  "FAMILIA",
+  "TRAUMA",
+  "CONSUMO",
+  "ALIMENTARIA",
+  "AUTOESTIMA",
+  "OTRO",
+] as const;
+export type MotivoPrincipal = (typeof MOTIVOS_PRINCIPALES)[number];
+
+export const NOMBRE_MOTIVO_PRINCIPAL: Record<MotivoPrincipal, string> = {
+  ANSIEDAD: "Ansiedad",
+  DEPRESION: "Depresión / estado de ánimo",
+  ESTRES: "Estrés académico o laboral",
+  DUELO: "Duelo",
+  VINCULOS: "Vínculos y pareja",
+  FAMILIA: "Familia y crianza",
+  TRAUMA: "Trauma",
+  CONSUMO: "Consumo problemático",
+  ALIMENTARIA: "Conducta alimentaria",
+  AUTOESTIMA: "Autoestima",
+  OTRO: "Otro",
+};
+
 // Datos de identificación que no están en la ficha del paciente (renglón corto)
 export const CAMPOS_IDENTIFICACION = [
   { campo: "estadoCivil", titulo: "Estado civil", ayuda: "Ej: soltera, casado, en pareja" },
