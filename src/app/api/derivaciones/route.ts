@@ -80,7 +80,7 @@ async function manejarPOST(request: NextRequest) {
       await notificarPacientes([d.pacienteId], {
         tipo: "DERIVACION",
         titulo: "Derivación a otro profesional",
-        mensaje: `Tu psicólogo/a te derivó a ${d.especialidad}.\nDescargá la carta en Mis seguimientos y llevala al turno.`,
+        mensaje: `Tu psicólogo/a te derivó a ${d.especialidad}.\nDescargá la carta en Mis seguimientos → Derivaciones y llevala al turno.`,
       });
     }
     return NextResponse.json({ id }, { status: 201 });

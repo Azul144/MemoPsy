@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react"
 import { format, parseISO } from "date-fns"
 import { es } from "date-fns/locale"
-import { CalendarClock, Check, ChevronDown, ClipboardCheck, Download, Loader2, MessageSquare, X } from "lucide-react"
+import { CalendarClock, Check, ChevronDown, ClipboardCheck, Download, Loader2, MessageSquare, Stethoscope, X } from "lucide-react"
 import EncabezadoPagina from "@/components/sistema/EncabezadoPagina"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -20,7 +20,7 @@ import {
   type Seguimiento,
 } from "@/components/informes/tipos-seguimiento"
 import { GaleriaImagenes } from "@/components/informes/ImagenesNota"
-import MisDerivaciones from "@/components/derivaciones/MisDerivaciones"
+import MisDerivaciones, { type DerivacionPaciente } from "@/components/derivaciones/MisDerivaciones"
 
 const fechaSesion = (iso: string) => format(parseISO(iso), "EEEE d 'de' MMMM", { locale: es })
 const fechaHora = (iso: string) => format(parseISO(iso), "EEEE d 'de' MMMM 'a las' HH:mm", { locale: es })
@@ -31,6 +31,17 @@ export default function MisSeguimientosPage() {
   const [error, setError] = useState<string | null>(null)
   // El más reciente arranca abierto
   const [abierto, setAbierto] = useState<string | null>(null)
+  // Dos carpetas: los seguimientos de las sesiones y las derivaciones a otros profesionales (?ver=derivaciones)
+  const [pestana, setPestana] = useState<"seguimientos" | "derivaciones">("seguimientos")
+  const [derivaciones, setDerivaciones] = useState<DerivacionPaciente[]>([])
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("ver") === "derivaciones") setPestana("derivaciones")
+    fetch("/api/derivaciones")
+      .then((r) => (r.ok ? r.json() : { derivaciones: [] }))
+      .then((d) => setDerivaciones(d.derivaciones ?? []))
+      .catch(() => setDerivaciones([]))
+  }, [])
 
   useEffect(() => {
     fetch("/api/seguimientos")
@@ -61,15 +72,41 @@ export default function MisSeguimientosPage() {
       <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
         <EncabezadoPagina
           titulo="Mis seguimientos"
-          descripcion="Tus seguimientos anteriores: lo que trabajaste en cada sesión y lo que te dejó tu psicólogo/a."
+          descripcion={
+            pestana === "seguimientos"
+              ? "Tus seguimientos anteriores: lo que trabajaste en cada sesión y lo que te dejó tu psicólogo/a."
+              : "Las consultas con otros profesionales que te sugirió tu psicólogo/a, con la carta para llevar al turno."
+          }
           volverA="/welcome"
           textoVolver="Volver al inicio"
         />
 
-        {/* Derivaciones a otros profesionales (solo aparece si tiene alguna) */}
-        <MisDerivaciones />
+        <div role="tablist" aria-label="Carpetas" className="mb-6 flex gap-2 rounded-2xl border border-borde p-1.5" style={{ backgroundColor: "var(--card)" }}>
+          {([
+            ["seguimientos", "Seguimientos", ClipboardCheck, seguimientos.length],
+            ["derivaciones", "Derivaciones", Stethoscope, derivaciones.length],
+          ] as const).map(([clave, texto, Icono, cantidad]) => (
+            <button
+              key={clave}
+              type="button"
+              role="tab"
+              aria-selected={pestana === clave}
+              onClick={() => setPestana(clave)}
+              className={cn(
+                "flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors",
+                pestana === clave ? "bg-primary text-primary-foreground" : "text-suave hover:text-foreground",
+              )}
+            >
+              <Icono className="h-4 w-4" />
+              {texto}
+              {cantidad > 0 && <span className="rounded-full bg-black/15 px-2 text-xs">{cantidad}</span>}
+            </button>
+          ))}
+        </div>
 
-        {cargando ? (
+        {pestana === "derivaciones" ? (
+          <MisDerivaciones derivaciones={derivaciones} />
+        ) : cargando ? (
           <div className="flex justify-center py-12">
             <Loader2 className="h-8 w-8 animate-spin text-dorado" />
           </div>
