@@ -159,6 +159,20 @@
   color-scheme: light;
 }
 
+/* Landing: las secciones crema son paneles redondeados que flotan sobre el fondo oscuro,
+   con aire a los costados y arriba/abajo, en vez de franjas que cortan de golpe */
+.panel-landing {
+  margin: 1rem 0.75rem;
+  border-radius: 2rem;
+  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.55);
+}
+@media (min-width: 640px) {
+  .panel-landing {
+    margin: 1.5rem clamp(1rem, 2.5vw, 2.5rem);
+    border-radius: 3rem;
+  }
+}
+
 /* Acceso del paciente (/pacientes, crear y recuperar la contraseña): formulario sobre crema,
    para que se distinga a simple vista del acceso del consultorio, que es verde oscuro.
    Toma los colores del modo claro con el fondo crema de la portada */

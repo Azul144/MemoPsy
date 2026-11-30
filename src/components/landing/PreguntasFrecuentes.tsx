@@ -39,7 +39,7 @@ const preguntas = [
 
 export default function PreguntasFrecuentes() {
   return (
-    <section id="preguntas" className="bg-superficie px-6 py-16 sm:py-24">
+    <section id="preguntas" className="bg-gradient-to-b from-background via-superficie to-background px-6 py-20 sm:py-28">
       <div className="mx-auto max-w-3xl">
         <h2 data-revelar className="titulo text-center text-4xl text-balance text-crema sm:text-5xl">Preguntas frecuentes</h2>
         <p data-revelar style={{ "--retraso": "120ms" } as React.CSSProperties} className="mx-auto mt-4 max-w-xl text-center text-lg text-balance text-crema/75">

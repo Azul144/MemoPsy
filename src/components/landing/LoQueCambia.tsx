@@ -15,7 +15,7 @@ const filas = [
 
 export default function LoQueCambia() {
   return (
-    <section id="lo-que-cambia" className="seccion-crema bg-background px-6 py-16 sm:py-24">
+    <section id="lo-que-cambia" className="seccion-crema panel-landing bg-background px-6 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl">
         <h2 data-revelar className="titulo text-center text-4xl text-balance text-crema sm:text-5xl">Lo que cambia con MemoPsy</h2>
         <p data-revelar style={{ "--retraso": "120ms" } as React.CSSProperties} className="mx-auto mt-4 max-w-xl text-center text-lg text-balance text-crema/75">

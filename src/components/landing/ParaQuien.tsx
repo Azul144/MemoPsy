@@ -1,7 +1,7 @@
 // src/components/landing/ParaQuien.tsx
 // Sitio público: los beneficios para el psicólogo, que es quien contrata MemoPsy. Lo que reciben sus
 // pacientes se presenta como un valor agregado de su consultorio. Cada uno lo respalda una función real.
-import { Stethoscope, HeartHandshake, LifeBuoy, Mic, BellRing, ShieldCheck, CalendarDays, Repeat } from "lucide-react";
+import { Stethoscope, HeartHandshake, UsersRound, Mic, BellRing, ShieldCheck, CalendarDays, Repeat } from "lucide-react";
 
 const roles = [
   {
@@ -17,11 +17,11 @@ const roles = [
   {
     rol: "Para tus pacientes",
     frase: "Un valor agregado de tu consultorio, sin trabajo extra para vos.",
-    icono: HeartHandshake,
+    icono: UsersRound,
     beneficios: [
       { icono: CalendarDays, titulo: "Sus turnos a mano", texto: "Y la videollamada a un toque, si la sesión es remota." },
       { icono: Repeat, titulo: "Reprograman solos", texto: "Eligen otro horario libre sin llamarte." },
-      { icono: LifeBuoy, titulo: "Te avisan si están mal", texto: "Con un toque desde su cuenta te avisan, y también a una persona de confianza." },
+      { icono: HeartHandshake, titulo: "Te avisan si están mal", texto: "Con un toque desde su cuenta te avisan, y también a una persona de confianza." },
     ],
   },
 ];

@@ -13,7 +13,7 @@ const puntos = [
 
 export default function Seguridad() {
   return (
-    <section id="seguridad" className="seccion-crema bg-background px-6 py-16 sm:py-24">
+    <section id="seguridad" className="seccion-crema panel-landing bg-background px-6 py-16 sm:py-24">
       <div data-revelar className="mx-auto grid max-w-6xl items-center gap-12 overflow-hidden rounded-[2.5rem] border border-border bg-card lg:grid-cols-[1fr_1.25fr]">
         <div className="relative min-h-72 lg:h-full">
           <Image

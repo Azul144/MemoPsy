@@ -5,7 +5,7 @@ import Image from "next/image";
 
 export default function AsiSeVe() {
   return (
-    <section id="asi-se-ve" className="px-6 pb-16 sm:pb-24">
+    <section id="asi-se-ve" className="relative overflow-hidden px-6 pt-10 pb-16 sm:pt-16 sm:pb-24">
       <div className="mx-auto max-w-6xl">
         <div data-revelar className="mx-auto max-w-2xl text-center">
           <h2 className="titulo text-4xl text-balance text-crema sm:text-5xl">Así se ve por dentro</h2>
@@ -14,8 +14,10 @@ export default function AsiSeVe() {
           </p>
         </div>
 
-        {/* Marco de navegador con la captura */}
-        <figure data-revelar style={{ "--retraso": "150ms" } as React.CSSProperties} className="mt-12 overflow-hidden rounded-[1.75rem] border border-foreground/10 bg-card shadow-2xl shadow-black/40">
+        {/* Marco de navegador con la captura, con un brillo suave detrás */}
+        <div className="relative mt-12">
+        <div aria-hidden className="pointer-events-none absolute -inset-x-10 -inset-y-12 rounded-[4rem] bg-[radial-gradient(ellipse_at_center,var(--mancha-1),transparent_70%)] blur-2xl" />
+        <figure data-revelar style={{ "--retraso": "150ms" } as React.CSSProperties} className="relative overflow-hidden rounded-[1.75rem] border border-foreground/10 bg-card shadow-2xl shadow-black/40">
           <div className="flex items-center gap-2 border-b border-foreground/10 bg-superficie px-5 py-3" aria-hidden="true">
             <span className="h-3 w-3 rounded-full bg-foreground/20" />
             <span className="h-3 w-3 rounded-full bg-foreground/20" />
@@ -34,6 +36,7 @@ export default function AsiSeVe() {
             Captura del sistema con pacientes de demostración.
           </figcaption>
         </figure>
+        </div>
       </div>
     </section>
   );
