@@ -17,12 +17,12 @@ export default function Seguridad() {
       <div data-revelar className="mx-auto grid max-w-6xl items-center gap-12 overflow-hidden rounded-[2.5rem] border border-border bg-card lg:grid-cols-[1fr_1.25fr]">
         <div className="relative min-h-72 lg:h-full">
           <Image
-            src="/assets/terapia33.jpg"
-            alt="Psicóloga tomando notas durante una sesión con su paciente"
+            src="/assets/seguridad-psicologa.jpg"
+            alt="Psicóloga tomando notas durante una sesión"
             fill
             quality={85}
             sizes="(min-width: 1024px) 45vw, 100vw"
-            className="object-cover object-[3%_center]"
+            className="object-cover object-[40%_60%]"
           />
         </div>
 
