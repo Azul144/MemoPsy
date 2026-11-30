@@ -131,6 +131,10 @@ export default function SesionesPage() {
   const [psicologosAgenda, setPsicologosAgenda] = useState<PsicologoDeAgenda[]>([])
   // Paciente que todavía no está en el sistema: se registra sin salir del turno
   const [pacienteNuevoAbierto, setPacienteNuevoAbierto] = useState(false)
+  // Nombre del paciente recién registrado desde «Nuevo turno»: queda elegido, pero el turno se guarda
+  // recién con «Crear turno». Se recuerda en el formulario y se avisa si se cierra sin crearlo.
+  const [pacienteRecienRegistrado, setPacienteRecienRegistrado] = useState<string | null>(null)
+  const [avisoSinTurnoDado, setAvisoSinTurnoDado] = useState(false)
   const [psicologoSearchResults, setPsicologoSearchResults] = useState<Psicologo[]>([])
   const [pacienteSearchResults, setPacienteSearchResults] = useState<Paciente[]>([])
   const [isPsicologoPopoverOpen, setIsPsicologoPopoverOpen] = useState(false)
@@ -673,6 +677,19 @@ const handleUpdateSesion = async () => {
     setPacienteSearch("")
   }
 
+  // Cerrar «Nuevo turno»: si se registró un paciente y todavía no se le dio el turno, el primer intento
+  // no cierra y avisa; el segundo cierra (sale sin turno)
+  const cerrarNuevoTurno = () => {
+    if (pacienteRecienRegistrado && !avisoSinTurnoDado) {
+      setAvisoSinTurnoDado(true)
+      avisoError(`${pacienteRecienRegistrado} todavía no tiene turno. Tocá «Crear turno», o volvé a cerrar para salir sin darle turno.`)
+      return
+    }
+    setPacienteRecienRegistrado(null)
+    setAvisoSinTurnoDado(false)
+    setIsCreateDialogOpen(false)
+  }
+
   const handleRemovePaciente = (pacienteId: string) => {
     const newSelectedPacientes = selectedPacientes.filter((p) => p.id !== pacienteId)
     setSelectedPacientes(newSelectedPacientes)
@@ -728,6 +745,8 @@ const handleUpdateSesion = async () => {
       })
 
       if (response.ok) {
+        setPacienteRecienRegistrado(null)
+        setAvisoSinTurnoDado(false)
         setIsCreateDialogOpen(false)
 
         // Recargar y quedarse en el día del turno nuevo, para que se vea (con su enlace, si es remoto)
@@ -1302,7 +1321,8 @@ const handleUpdateSesion = async () => {
                               setFormData((prev) => ({ ...prev, fechaInicio: dia, fechaFin: dia }))
                               setFormErrors({})
                             }
-                            setIsCreateDialogOpen(abierto)
+                            if (abierto) setIsCreateDialogOpen(true)
+                            else cerrarNuevoTurno()
                           }}
                         >
                           <DialogTrigger asChild>
@@ -1656,14 +1676,22 @@ const handleUpdateSesion = async () => {
                                   onListo={(paciente) => {
                                     setPacienteNuevoAbierto(false)
                                     handleSelectPaciente(paciente)
+                                    setPacienteRecienRegistrado(paciente.persona.nombreCompleto)
+                                    setAvisoSinTurnoDado(false)
                                   }}
                                 />
                               </div>
                             </div>
+                            {pacienteRecienRegistrado && selectedPacientes.length > 0 && (
+                              <p role="status" className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-foreground">
+                                <strong>{pacienteRecienRegistrado}</strong> ya está registrado/a, pero <strong>el turno todavía no</strong>.
+                                Revisá el día y la hora y tocá «Crear turno» para guardarlo.
+                              </p>
+                            )}
                             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                               <Button
                                 variant="outline"
-                                onClick={() => setIsCreateDialogOpen(false)}
+                                onClick={cerrarNuevoTurno}
                                 className="w-full border-borde-fuerte text-suave sm:w-auto"
                                 disabled={isSubmitting}
                               >
