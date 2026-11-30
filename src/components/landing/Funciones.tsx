@@ -14,7 +14,7 @@ export default function Funciones() {
 
         <div className="mt-14 grid gap-5 md:grid-cols-6">
           {/* Notas cifradas: tarjeta grande */}
-          <article data-revelar style={{ "--retraso": "0ms" } as React.CSSProperties} className="group relative overflow-hidden rounded-[2rem] border border-foreground/10 bg-gradient-to-br from-superficie to-card p-8 md:col-span-4">
+          <article data-revelar style={{ "--retraso": "0ms" } as React.CSSProperties} className="group relative overflow-hidden rounded-[2rem] border border-foreground/10 bg-card p-8 md:col-span-4">
             <Encabezado icono={Lock} titulo="Notas cifradas">
               Cada nota clínica se guarda cifrada y solo la ve el psicólogo que la escribió. Cumple con la Ley 25.326.
             </Encabezado>
@@ -82,7 +82,7 @@ export default function Funciones() {
           </article>
 
           {/* Informes */}
-          <article data-revelar style={{ "--retraso": "360ms" } as React.CSSProperties} className="group relative overflow-hidden rounded-[2rem] border border-foreground/10 bg-gradient-to-br from-card to-superficie p-8 md:col-span-3">
+          <article data-revelar style={{ "--retraso": "360ms" } as React.CSSProperties} className="group relative overflow-hidden rounded-[2rem] border border-foreground/10 bg-card p-8 md:col-span-3">
             <Encabezado icono={FileText} titulo="Informes">
               El historial del paciente en un clic, antes de cada sesión.
             </Encabezado>
@@ -155,7 +155,7 @@ export default function Funciones() {
           </article>
 
           {/* Derivaciones */}
-          <article data-revelar style={{ "--retraso": "240ms" } as React.CSSProperties} className="group relative overflow-hidden rounded-[2rem] border border-foreground/10 bg-gradient-to-br from-card to-superficie p-8 md:col-span-2">
+          <article data-revelar style={{ "--retraso": "240ms" } as React.CSSProperties} className="group relative overflow-hidden rounded-[2rem] border border-foreground/10 bg-card p-8 md:col-span-2">
             <Encabezado icono={Send} titulo="Derivaciones">
               Cuando el caso lo requiere, derivás a otro profesional de la salud con una carta en PDF y seguís su respuesta.
             </Encabezado>
@@ -181,7 +181,7 @@ export default function Funciones() {
           </article>
 
           {/* Estadísticas */}
-          <article data-revelar style={{ "--retraso": "0ms" } as React.CSSProperties} className="group relative overflow-hidden rounded-[2rem] border border-foreground/10 bg-gradient-to-br from-superficie to-card p-8 md:col-span-6 lg:grid lg:grid-cols-[1fr_1.5fr] lg:items-center lg:gap-10">
+          <article data-revelar style={{ "--retraso": "0ms" } as React.CSSProperties} className="group relative overflow-hidden rounded-[2rem] border border-foreground/10 bg-card p-8 md:col-span-6 lg:grid lg:grid-cols-[1fr_1.5fr] lg:items-center lg:gap-10">
             <Encabezado icono={BarChart3} titulo="Tu consultorio en números">
               Pacientes atendidos, asistencia y motivos de consulta más frecuentes. Solo lo ves vos, sin comparaciones con otros colegas.
             </Encabezado>

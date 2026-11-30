@@ -25,8 +25,8 @@ export default function LoQueCambia() {
         <div data-revelar className="mt-12 overflow-hidden rounded-[2rem] border border-border bg-card">
           {/* Encabezado de la tabla: solo en pantallas anchas */}
           <div className="hidden grid-cols-2 bg-superficie px-6 py-4 text-sm font-semibold tracking-wider text-crema/60 uppercase md:grid">
-            <span>Antes</span>
-            <span className="text-dorado">Con MemoPsy</span>
+            <span className="text-center">Antes</span>
+            <span className="text-center text-dorado">Con MemoPsy</span>
           </div>
           {filas.map((f, i) => (
             <div
