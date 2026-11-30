@@ -1,22 +1,32 @@
 // src/components/pacientes/DialogoPacienteNuevo.tsx
 // Alta rápida de un paciente que todavía no está en el sistema (por ejemplo, alguien que viene
 // por primera vez y paga particular). Se usa desde la nota clínica y desde el registro de turnos.
-// El paciente se crea sin cuenta: para atenderlo no necesita email ni contraseña.
+// Para atenderlo no necesita cuenta. Si se carga su email, se le da acceso a MemoPsy: le llega un enlace
+// para crear su contraseña (lo puede hacer la recepción, sin pasar por el administrador).
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, UserPlus } from "lucide-react";
+import { Loader2, MailCheck, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { avisoExito } from "@/lib/avisos";
+import { avisoError, avisoExito } from "@/lib/avisos";
 import { AYUDA_CELULAR } from "@/lib/telefono";
 
 export interface PacienteCreado {
   id: string;
   persona: { nombre: string; apellido: string; dni: string; nombreCompleto: string };
+  tieneCuenta?: boolean;
+  bienvenida?: "enviada" | "sin-casilla" | "error" | null;
+}
+
+// Aviso según cómo salió el email de bienvenida
+function avisoAcceso(nombre: string, email: string, bienvenida: PacienteCreado["bienvenida"]) {
+  if (bienvenida === "enviada") avisoExito(`Le enviamos a ${email} el enlace para crear su contraseña (vale 72 h).`);
+  else if (bienvenida === "sin-casilla") avisoExito(`Cuenta de ${nombre} creada. Es un email de prueba (.test): no se envía nada.`);
+  else avisoError(`La cuenta de ${nombre} quedó creada, pero el email no salió. Se puede reenviar desde Usuarios.`);
 }
 
 interface ObraSocial {
@@ -24,7 +34,7 @@ interface ObraSocial {
   nombre: string;
 }
 
-const VACIO = { nombre: "", apellido: "", dni: "", fechaNacimiento: "", telefono: "", obraSocialId: "" };
+const VACIO = { nombre: "", apellido: "", dni: "", fechaNacimiento: "", telefono: "", email: "", obraSocialId: "" };
 
 // Lo que se escribió en el buscador sirve para no tipear dos veces: números -> DNI; texto -> nombre y apellido
 function desdeBusqueda(texto: string) {
@@ -52,6 +62,10 @@ export default function DialogoPacienteNuevo({
   const [existente, setExistente] = useState<PacienteCreado | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [obras, setObras] = useState<ObraSocial[]>([]);
+  // Paciente que ya estaba cargado sin cuenta: email para darle acceso
+  const [emailExistente, setEmailExistente] = useState("");
+  const [errorExistente, setErrorExistente] = useState("");
+  const [dandoAcceso, setDandoAcceso] = useState(false);
 
   // Al abrir: datos limpios, lo escrito en el buscador y "Particular" elegida
   useEffect(() => {
@@ -60,6 +74,8 @@ export default function DialogoPacienteNuevo({
     setErrores({});
     setError("");
     setExistente(null);
+    setEmailExistente("");
+    setErrorExistente("");
     fetch("/api/obras-sociales")
       .then((r) => (r.ok ? r.json() : []))
       .then((lista: ObraSocial[]) => {
@@ -89,11 +105,13 @@ export default function DialogoPacienteNuevo({
       const respuesta = await r.json().catch(() => null);
       if (r.status === 201) {
         avisoExito(`Paciente ${respuesta.persona.nombreCompleto} registrado.`);
+        if (respuesta.tieneCuenta) avisoAcceso(respuesta.persona.nombre, datos.email.trim(), respuesta.bienvenida);
         onListo(respuesta);
         return;
       }
       if (r.status === 409 && respuesta?.existente) {
         setExistente(respuesta.existente);
+        setEmailExistente(datos.email);
         return;
       }
       setErrores(respuesta?.errores ?? {});
@@ -102,6 +120,30 @@ export default function DialogoPacienteNuevo({
       setError("Error de conexión. Probá de nuevo.");
     } finally {
       setGuardando(false);
+    }
+  };
+
+  const darAcceso = async () => {
+    if (!existente) return;
+    setDandoAcceso(true);
+    setErrorExistente("");
+    try {
+      const r = await fetch(`/api/pacientes/${existente.id}/acceso`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: emailExistente }),
+      });
+      const respuesta = await r.json().catch(() => null);
+      if (r.status === 201) {
+        avisoAcceso(existente.persona.nombre, respuesta.email, respuesta.bienvenida);
+        setExistente({ ...existente, tieneCuenta: true });
+        return;
+      }
+      setErrorExistente(respuesta?.error ?? "No se pudo darle acceso.");
+    } catch {
+      setErrorExistente("Error de conexión. Probá de nuevo.");
+    } finally {
+      setDandoAcceso(false);
     }
   };
 
@@ -131,7 +173,7 @@ export default function DialogoPacienteNuevo({
             Paciente nuevo
           </DialogTitle>
           <DialogDescription className="text-suave">
-            Para quien viene por primera vez. Se registra sin cuenta: no necesita email ni contraseña.
+            Para quien viene por primera vez. Para atenderlo alcanza con sus datos; el email es solo si va a usar MemoPsy.
           </DialogDescription>
         </DialogHeader>
 
@@ -146,6 +188,14 @@ export default function DialogoPacienteNuevo({
           </div>
           {campo("telefono", "Celular (opcional)", { inputMode: "tel", placeholder: "3704 123456", autoComplete: "off" })}
           {!errores.telefono && <p className="-mt-3 text-xs text-tenue">{AYUDA_CELULAR}</p>}
+
+          {campo("email", "Email (opcional)", { type: "email", placeholder: "nombre@gmail.com", autoComplete: "off" })}
+          {!errores.email && (
+            <p className="-mt-3 text-xs text-tenue">
+              Si lo cargás, le llega un enlace para crear su contraseña y entrar a MemoPsy: ver sus turnos, su tratamiento y
+              avisar si está en crisis.
+            </p>
+          )}
 
           <div className="space-y-1.5">
             <Label className="text-texto-2">Obra social</Label>
@@ -168,7 +218,34 @@ export default function DialogoPacienteNuevo({
               <p className="text-foreground">
                 Ya hay un paciente con ese DNI: <strong>{existente.persona.nombreCompleto}</strong>.
               </p>
-              <Button type="button" size="sm" className="mt-2 bg-primary text-primary-foreground" onClick={() => onListo(existente)}>
+              {existente.tieneCuenta === false && (
+                <div className="mt-3 space-y-1.5">
+                  <Label htmlFor="pn-email-existente" className="text-texto-2">
+                    No tiene acceso a MemoPsy. Email para darle acceso (opcional)
+                  </Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="pn-email-existente"
+                      type="email"
+                      value={emailExistente}
+                      placeholder="nombre@gmail.com"
+                      autoComplete="off"
+                      onChange={(e) => {
+                        setEmailExistente(e.target.value);
+                        setErrorExistente("");
+                      }}
+                      className={`border-borde-fuerte bg-background text-foreground ${errorExistente ? "border-red-500" : ""}`}
+                    />
+                    <Button type="button" size="sm" variant="outline" onClick={darAcceso} disabled={dandoAcceso || !emailExistente.trim()}>
+                      {dandoAcceso ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <MailCheck className="mr-1 h-4 w-4" />}
+                      Darle acceso
+                    </Button>
+                  </div>
+                  {errorExistente && <p className="text-xs text-peligro">{errorExistente}</p>}
+                </div>
+              )}
+              {existente.tieneCuenta && <p className="mt-2 text-xs text-tenue">Ya tiene acceso a MemoPsy.</p>}
+              <Button type="button" size="sm" className="mt-3 bg-primary text-primary-foreground" onClick={() => onListo(existente)}>
                 Usar este paciente
               </Button>
             </div>

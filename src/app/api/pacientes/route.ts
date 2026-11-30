@@ -3,9 +3,11 @@ import { NextResponse, type NextRequest } from "next/server"
 import { getServerSession } from "next-auth/next"
 import { authConfig } from "@/lib/auth/auth-config"
 import { initializeDatabase } from "@/lib/database"
-import { ObraSocialEntity, PacienteEntity, PersonaEntity } from "@/entities"
+import { ObraSocialEntity, PacienteEntity, PersonaEntity, UsuarioEntity } from "@/entities"
 import { conAuditoria } from "@/lib/auditoria/con-auditoria"
 import { AYUDA_CELULAR, normalizarCelular } from "@/lib/telefono"
+import { ErrorEmail, crearCuentaPaciente, limpiarEmail, validarEmailParaCuenta } from "@/lib/pacientes/cuenta"
+import { enviarBienvenidaPaciente, type ResultadoBienvenida } from "@/lib/email/bienvenida-paciente"
 
 export async function GET() {
   try {
@@ -52,15 +54,19 @@ export async function GET() {
 //  - Si el DNI ya es de un paciente, no lo duplica: responde 409 con ese paciente para usarlo.
 //  - Si el DNI es de una persona que todavía no es paciente (por ejemplo, alguien del personal),
 //    la reutiliza y le crea el paciente.
-// Después, si hace falta, la recepción le crea la cuenta y queda conectada al mismo paciente.
+//  - Email opcional: si se carga, se le crea la cuenta de paciente y le llega el email de bienvenida
+//    para crear su contraseña (así la recepción también puede darle acceso a MemoPsy).
 // ---------------------------------------------------------------------------------------------
 
 export interface PacienteNuevoCreado {
   id: string
   persona: { nombre: string; apellido: string; dni: string; nombreCompleto: string }
+  tieneCuenta?: boolean
+  bienvenida?: ResultadoBienvenida | null
 }
 
-const paraEnviar = (p: PacienteEntity): PacienteNuevoCreado => ({
+const paraEnviar = (p: PacienteEntity, extra: Partial<PacienteNuevoCreado> = {}): PacienteNuevoCreado => ({
+  ...extra,
   id: String(p.id),
   persona: {
     nombre: p.persona.nombre,
@@ -84,6 +90,7 @@ async function manejarPOST(request: NextRequest) {
   const dni = typeof body?.dni === "string" ? body.dni.replace(/\D/g, "") : ""
   const fechaNacimiento = typeof body?.fechaNacimiento === "string" ? body.fechaNacimiento : ""
   const celular = normalizarCelular(body?.telefono ?? null)
+  const email = limpiarEmail(body?.email)
 
   const errores: Record<string, string> = {}
   if (nombre.length < 2) errores.nombre = "Escribí el nombre."
@@ -107,10 +114,25 @@ async function manejarPOST(request: NextRequest) {
     // ¿Ya está cargado ese DNI?
     const existente = await ds.getRepository(PacienteEntity).findOne({ where: { persona: { dni } }, relations: ["persona"] })
     if (existente) {
+      const cuenta = await ds.getRepository(UsuarioEntity).findOne({ where: { persona: { id: existente.persona.id } } })
       return NextResponse.json(
-        { error: `Ya hay un paciente con ese DNI: ${existente.persona.nombre} ${existente.persona.apellido}.`, existente: paraEnviar(existente) },
+        {
+          error: `Ya hay un paciente con ese DNI: ${existente.persona.nombre} ${existente.persona.apellido}.`,
+          existente: paraEnviar(existente, { tieneCuenta: Boolean(cuenta) }),
+        },
         { status: 409 },
       )
+    }
+
+    // El email se revisa antes de guardar nada, para mostrar el error debajo del campo
+    if (email) {
+      const persona = await ds.getRepository(PersonaEntity).findOne({ where: { dni } })
+      try {
+        await validarEmailParaCuenta(ds.manager, email, persona?.id)
+      } catch (e) {
+        if (e instanceof ErrorEmail) return NextResponse.json({ error: "Revisá los datos.", errores: { email: e.message } }, { status: 400 })
+        throw e
+      }
     }
 
     const creado = await ds.transaction(async (m) => {
@@ -124,9 +146,14 @@ async function manejarPOST(request: NextRequest) {
         m.getRepository(PacienteEntity).create({ persona, obraSocial: obraSocial ?? undefined }),
       )
       paciente.persona = persona
-      return paciente
+      const usuario = email ? await crearCuentaPaciente(m, persona, email) : null
+      return { paciente, usuario }
     })
-    return NextResponse.json(paraEnviar(creado), { status: 201 })
+    // Fuera de la transacción: si el correo falla, la cuenta queda creada y se reenvía desde Usuarios
+    const bienvenida = creado.usuario
+      ? await enviarBienvenidaPaciente(Number(creado.usuario.id), creado.usuario.email, creado.paciente.persona.nombre)
+      : null
+    return NextResponse.json(paraEnviar(creado.paciente, { tieneCuenta: Boolean(creado.usuario), bienvenida }), { status: 201 })
   } catch (error) {
     console.error("Error en POST /api/pacientes:", (error as Error)?.name)
     return NextResponse.json({ error: "No se pudo registrar el paciente." }, { status: 500 })
@@ -137,5 +164,6 @@ async function manejarPOST(request: NextRequest) {
 export const POST = conAuditoria(manejarPOST, {
   modulo: "Pacientes",
   accion: "CREAR",
-  detalle: (d) => `Paciente nuevo (sin cuenta): ${d?.persona?.nombreCompleto ?? "sin nombre"}`,
+  detalle: (d) =>
+    `Paciente nuevo (${d?.tieneCuenta ? "con acceso a MemoPsy" : "sin cuenta"}): ${d?.persona?.nombreCompleto ?? "sin nombre"}`,
 })
