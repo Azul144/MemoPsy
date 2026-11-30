@@ -1,5 +1,5 @@
 // horario-pactado.entity.ts
-// RF 3.1 - Horario fijo pactado entre el psicólogo y un paciente (día de la semana y hora).
+// RF 3.6 - Horario fijo pactado entre el psicólogo y un paciente (día de la semana y hora).
 // A partir de estos horarios MemoPsy crea solos los turnos de las próximas semanas.
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
 import { BaseEntity } from "./base-entity";

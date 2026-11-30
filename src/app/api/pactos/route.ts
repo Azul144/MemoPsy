@@ -1,5 +1,5 @@
 // src/app/api/pactos/route.ts
-// RF 3.1 - Horario pactado entre el psicólogo y el paciente.
+// RF 3.6 - Horario pactado entre el psicólogo y el paciente.
 //  GET ?psicologoId=  → los pacientes con horario pactado de ese psicólogo (su semana)
 //  GET ?pacienteId=   → el horario pactado de ese paciente
 //  PUT { psicologoId, pacienteId, horarios: [{ diaSemana, horaInicio, modalidadId }] }

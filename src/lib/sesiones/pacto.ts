@@ -1,5 +1,5 @@
 // src/lib/sesiones/pacto.ts
-// RF 3.1 - Horario pactado: el psicólogo y el paciente acuerdan un horario fijo por semana (día y hora). MemoPsy crea solos los turnos de las próximas semanas y los
+// RF 3.6 - Horario pactado: el psicólogo y el paciente acuerdan un horario fijo por semana (día y hora). MemoPsy crea solos los turnos de las próximas semanas y los
 // renueva en cada pasada del servidor. Si un turno se cancela o se reprograma, no se vuelve a crear,
 // porque en la sesión queda de qué horario pactado salió y para qué fecha.
 import type { DataSource, EntityManager } from "typeorm"

@@ -1,5 +1,5 @@
 "use client"
-// RF 3.1 - Horario pactado con el paciente: un horario fijo por semana (día, hora y modalidad),
+// RF 3.6 - Horario pactado con el paciente: un horario fijo por semana (día, hora y modalidad),
 // dentro de los días y turnos en que atiende el psicólogo.
 // Al guardar, MemoPsy crea solo los turnos de las próximas 4 semanas y los va renovando.
 

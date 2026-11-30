@@ -1,5 +1,5 @@
 "use client"
-// RF 3.1 - «Mi semana»: la agenda fija del psicólogo armada con los horarios pactados de cada paciente.
+// RF 3.6 - «Mi semana»: la agenda fija del psicólogo armada con los horarios pactados de cada paciente.
 // Una columna por día (lunes a viernes) y, en cada una, la mañana y la tarde con el paciente de cada hora.
 // Cada paciente lleva a su carpeta, donde se pacta o se cambia el horario.
 

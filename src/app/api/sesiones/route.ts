@@ -33,7 +33,7 @@ export async function GET() {
     const sesionRepository = dataSource.getRepository(SesionEntity)
     const pacienteTieneSesionRepository = dataSource.getRepository(PacienteTieneSesionEntity)
 
-    // RF 3.1 - Antes de mostrar la agenda se completan los turnos de los horarios pactados que falten
+    // RF 3.6 - Antes de mostrar la agenda se completan los turnos de los horarios pactados que falten
     await asegurarTurnosPactados(dataSource)
 
     // RF 3.5 - Pago y obra social solo para quien tiene permiso

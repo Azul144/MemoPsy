@@ -884,7 +884,7 @@ const handleUpdateSesion = async () => {
 
     return (
       <div className="space-y-6">
-      {/* RF 3.1 - La semana fija del psicólogo, con el horario pactado de cada paciente */}
+      {/* RF 3.6 - La semana fija del psicólogo, con el horario pactado de cada paciente */}
       {filterType === "psicologo" && session?.user?.psicologoId && (
         <MiSemana
           psicologoId={String(session.user.psicologoId)}
@@ -1203,7 +1203,7 @@ const handleUpdateSesion = async () => {
                   Registrar turnos
                 </TabsTrigger>
               )}
-              {/* RF 3.1 - Recepción: alguien llega y quiere atenderse ya */}
+              {/* RF 3.6 - Recepción: alguien llega y quiere atenderse ya */}
               {puedeVerTodaLaAgenda && puedeRegistrarSesiones && (
                 <TabsTrigger value="atender" className="shrink-0 px-3 sm:px-6">
                   Atender ahora

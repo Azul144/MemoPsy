@@ -1,5 +1,5 @@
 "use client"
-// RF 3.1 - Lo que ve el paciente: el día y la hora que acordó con su psicólogo/a.
+// RF 3.6 - Lo que ve el paciente: el día y la hora que acordó con su psicólogo/a.
 import { useEffect, useState } from "react"
 import { CalendarClock } from "lucide-react"
 import { DIAS_ATENCION } from "@/lib/sesiones/turnos-atencion"

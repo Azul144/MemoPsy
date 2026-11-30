@@ -1,5 +1,5 @@
 "use client"
-// RF 3.1 - «Atender ahora», para la recepción: alguien llega al consultorio y quiere atenderse ya.
+// RF 3.6 - «Atender ahora», para la recepción: alguien llega al consultorio y quiere atenderse ya.
 // Una tarjeta por psicólogo: si está libre, ocupado (y con quién) o fuera de su horario, y su
 // próximo horario libre con el botón para dar el turno. Para DERIVAR, la recepción elige la tarjeta
 // de otro psicólogo libre a esa hora.

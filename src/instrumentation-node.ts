@@ -1,6 +1,6 @@
 // src/instrumentation-node.ts
 // Programa el envío de los recordatorios de turno por email y por WhatsApp (RF 3.3) y la creación de
-// los turnos de los horarios pactados de las próximas semanas (RF 3.1).
+// los turnos de los horarios pactados de las próximas semanas (RF 3.6).
 // Solo lo carga instrumentation.ts en el servidor Node: usa crypto y mysql, que no existen en el runtime Edge.
 import { enviarRecordatoriosPorEmail } from "@/lib/notificaciones/recordatorio-email";
 import { enviarRecordatoriosPorWhatsapp } from "@/lib/notificaciones/recordatorio-whatsapp";

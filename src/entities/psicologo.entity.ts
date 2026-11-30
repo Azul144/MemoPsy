@@ -14,7 +14,7 @@ export class PsicologoEntity extends BaseEntity {
   @Column({ name: "numero_licencia" })
   numeroLicencia: string;
 
-  // RF 3.1 - Lugares por semana que quiere dejar libres aparte de los horarios pactados
+  // RF 3.6 - Lugares por semana que quiere dejar libres aparte de los horarios pactados
   @Column({ name: "lugares_reservados", type: "tinyint", default: 5 })
   lugaresReservados?: number;
 
