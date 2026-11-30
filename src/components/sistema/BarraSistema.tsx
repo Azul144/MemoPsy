@@ -53,8 +53,9 @@ export default function BarraSistema() {
   // semitransparente no toma el crema del modo claro y queda oscura
   return (
     <nav className="sticky top-0 z-40 border-b border-foreground/10 bg-[var(--barra)]">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6">
-        <Link href="/welcome" className="flex items-center gap-3">
+      {/* Tres columnas: logo, módulos y menú. Las de los costados miden lo mismo, así los módulos quedan en el centro */}
+      <div className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto] items-center gap-3 px-4 sm:gap-4 sm:px-6 md:grid-cols-[1fr_auto_1fr]">
+        <Link href="/welcome" className="flex items-center gap-3 justify-self-start">
           {/* En el celular, logo más chico para que entren la campanita, el tema y el menú */}
           <span className="sm:hidden"><LogoMemoPsy tamano="xs" /></span>
           <span className="hidden sm:block"><LogoMemoPsy tamano="sm" /></span>
@@ -78,7 +79,7 @@ export default function BarraSistema() {
           })}
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 justify-self-end sm:gap-3">
           <span className="hidden text-sm text-crema/70 lg:block">{nombreCompleto}</span>
           <BotonTema />
           <CampanaNotificaciones />
