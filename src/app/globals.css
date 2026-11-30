@@ -156,6 +156,8 @@
   --dorado: #1D5E5B; /* Acento petróleo, el mismo del modo claro del sistema */
   --superficie: #FBF7EF;
   --exito: #1A6B43;
+  --secondary: #FBF7EF; /* Campos del formulario de demostración */
+  --peligro: #B42318;
   color-scheme: light;
 }
 

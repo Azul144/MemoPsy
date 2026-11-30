@@ -39,7 +39,7 @@ export default function Contacto() {
   }
 
   return (
-    <section id="contacto" className="px-6 py-16 sm:py-24">
+    <section id="contacto" className="seccion-crema panel-landing bg-background px-6 py-16 sm:py-24">
       <div className="mx-auto grid max-w-6xl items-start gap-12 md:grid-cols-[1fr_1.15fr]">
         {/* Título y qué pasa después de enviar el formulario */}
         <div data-revelar="izquierda">
@@ -72,7 +72,7 @@ export default function Contacto() {
           data-revelar="derecha"
           style={{ "--retraso": "150ms" } as React.CSSProperties}
           onSubmit={enviar}
-          className="flex flex-col gap-4 rounded-[2rem] border border-foreground/10 bg-card p-7 sm:p-8"
+          className="flex flex-col gap-4 rounded-[2rem] border border-border bg-card p-7 shadow-xl shadow-black/5 sm:p-8"
         >
           {/* Datos ocultos que pide Web3Forms */}
           <input type="hidden" name="access_key" value={process.env.NEXT_PUBLIC_WEB3FORMS_KEY} />

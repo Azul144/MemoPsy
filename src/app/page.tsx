@@ -8,7 +8,6 @@ import Seguridad from "@/components/landing/Seguridad";
 import ParaQuien from "@/components/landing/ParaQuien";
 import LoQueCambia from "@/components/landing/LoQueCambia";
 import PiePagina from "@/components/landing/PiePagina";
-import PreguntasFrecuentes from "@/components/landing/PreguntasFrecuentes";
 import AnimarAlScroll from "@/components/landing/AnimarAlScroll";
 
 export default function Home() {
@@ -24,7 +23,6 @@ export default function Home() {
         <Funciones />
         <ComoFunciona />
         <Seguridad />
-        <PreguntasFrecuentes />
         <Contacto />
         <PiePagina />
         <AnimarAlScroll />

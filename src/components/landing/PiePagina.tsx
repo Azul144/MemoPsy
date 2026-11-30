@@ -13,7 +13,6 @@ const grupos = [
       { href: "#funciones", texto: "Funciones" },
       { href: "#como-funciona", texto: "Cómo funciona" },
       { href: "#seguridad", texto: "Seguridad" },
-      { href: "#preguntas", texto: "Preguntas frecuentes" },
     ],
   },
   {
