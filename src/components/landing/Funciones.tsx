@@ -1,7 +1,7 @@
 // src/components/landing/Funciones.tsx
 // Sitio público: tarjetas con las funciones principales del sistema.
 import Image from "next/image";
-import { Lock, FileText, CalendarDays, Bell, Mail, ClipboardList, Send, BarChart3, LifeBuoy } from "lucide-react";
+import { Lock, FileText, CalendarDays, Bell, BellRing, Mail, ClipboardList, Send, BarChart3, HeartHandshake, Phone } from "lucide-react";
 
 // Mosaico de funciones: cada tarjeta muestra una "mini pantalla" de lo que hace el sistema
 export default function Funciones() {
@@ -106,7 +106,7 @@ export default function Funciones() {
           </article>
 
           {/* Historia clínica */}
-          <article data-revelar style={{ "--retraso": "0ms" } as React.CSSProperties} className="group relative overflow-hidden rounded-[2rem] border border-foreground/10 bg-card p-8 md:col-span-3">
+          <article data-revelar style={{ "--retraso": "0ms" } as React.CSSProperties} className="group relative overflow-hidden rounded-[2rem] border border-foreground/10 bg-card p-8 md:col-span-2">
             <Encabezado icono={ClipboardList} titulo="Historia clínica">
               Admisión, evolución y cierre del tratamiento en un solo lugar, cifrada y con descarga en PDF foliado, como pide la Ley 26.529.
             </Encabezado>
@@ -114,6 +114,8 @@ export default function Funciones() {
               {["1. Datos de identificación", "2. Admisión y motivo de consulta", "3. Evolución", "4. Cierre del tratamiento"].map((apartado, i) => (
                 <li
                   key={apartado}
+                  data-revelar="izquierda"
+                  style={{ "--retraso": `${300 + i * 130}ms` } as React.CSSProperties}
                   className={`rounded-xl px-4 py-2.5 transition-transform duration-500 group-hover:translate-x-1 ${i === 2 ? "bg-primary/15 text-crema" : "border border-foreground/10 text-crema/70"}`}
                 >
                   {apartado}
@@ -122,22 +124,64 @@ export default function Funciones() {
             </ol>
           </article>
 
+          {/* Crisis: el mismo ícono que usa el sistema (manos que se dan apoyo); los pasos aparecen de a uno */}
+          <article data-revelar style={{ "--retraso": "120ms" } as React.CSSProperties} className="group relative flex flex-col overflow-hidden rounded-[2rem] border border-foreground/10 bg-card p-8 md:col-span-2">
+            <Encabezado icono={HeartHandshake} titulo="Aviso de crisis">
+              Tu paciente te avisa con un toque desde su cuenta y, si quiere, también a una persona de confianza.
+            </Encabezado>
+            <span
+              data-revelar
+              style={{ "--retraso": "250ms" } as React.CSSProperties}
+              className="mt-7 flex items-center gap-3 rounded-xl border border-peligro/30 bg-red-500/10 px-4 py-2.5 text-sm font-semibold text-peligro transition-transform duration-500 group-hover:-translate-y-0.5"
+            >
+              <HeartHandshake className="h-4 w-4" aria-hidden="true" />
+              Avisar a mi psicólogo/a
+            </span>
+            <ol className="relative mt-7 space-y-6 border-l border-dashed border-foreground/20 pl-6">
+              {[
+                { icono: BellRing, titulo: "Te llega al instante", texto: "En el sistema y por email, con el día y la hora." },
+                { icono: Lock, titulo: "Sin el motivo", texto: "Nunca se manda qué le pasa: lo hablan ustedes." },
+                { icono: Phone, titulo: "Ayuda inmediata", texto: "Tu paciente ve el 911 y el 0800 999 0091." },
+              ].map((paso, i) => (
+                <li key={paso.titulo} data-revelar="izquierda" style={{ "--retraso": `${400 + i * 180}ms` } as React.CSSProperties} className="relative">
+                  <span className="absolute -left-[2.35rem] flex h-7 w-7 items-center justify-center rounded-full border border-foreground/15 bg-card">
+                    <paso.icono className="h-3.5 w-3.5 text-dorado" aria-hidden="true" />
+                  </span>
+                  <p className="font-semibold text-crema">{paso.titulo}</p>
+                  <p className="mt-0.5 text-sm leading-relaxed text-crema/65">{paso.texto}</p>
+                </li>
+              ))}
+            </ol>
+          </article>
+
           {/* Derivaciones */}
-          <article data-revelar style={{ "--retraso": "120ms" } as React.CSSProperties} className="group relative overflow-hidden rounded-[2rem] border border-foreground/10 bg-gradient-to-br from-card to-superficie p-8 md:col-span-3">
+          <article data-revelar style={{ "--retraso": "240ms" } as React.CSSProperties} className="group relative overflow-hidden rounded-[2rem] border border-foreground/10 bg-gradient-to-br from-card to-superficie p-8 md:col-span-2">
             <Encabezado icono={Send} titulo="Derivaciones">
               Cuando el caso lo requiere, derivás a otro profesional de la salud con una carta en PDF y seguís su respuesta.
             </Encabezado>
-            <div className="mt-8 max-w-sm rounded-2xl border border-foreground/10 bg-background/60 p-4 text-sm shadow-lg transition-transform duration-500 group-hover:-translate-y-1">
-              <div className="flex items-center justify-between gap-3">
-                <span className="font-semibold text-crema">Derivación a Clínica médica</span>
-                <span className="rounded-full border border-primary/60 px-2.5 py-0.5 text-xs text-dorado">Pendiente</span>
-              </div>
-              <p className="mt-2 text-crema/60">Carta lista para descargar · el paciente la ve en su cuenta</p>
+            <div className="mt-8 space-y-3">
+              {[
+                { titulo: "Derivación a Clínica médica", estado: "Pendiente", detalle: "Carta lista para descargar · el paciente la ve en su cuenta", listo: false },
+                { titulo: "Derivación a Psiquiatría", estado: "Respondida", detalle: "La respuesta del profesional quedó adjunta", listo: true },
+              ].map((d, i) => (
+                <div
+                  key={d.titulo}
+                  data-revelar
+                  style={{ "--retraso": `${350 + i * 180}ms` } as React.CSSProperties}
+                  className="rounded-2xl border border-foreground/10 bg-background/60 p-4 text-sm shadow-lg transition-transform duration-500 group-hover:-translate-y-1"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-semibold text-crema">{d.titulo}</span>
+                    <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs ${d.listo ? "border-exito/50 text-exito" : "border-primary/60 text-dorado"}`}>{d.estado}</span>
+                  </div>
+                  <p className="mt-2 text-crema/60">{d.detalle}</p>
+                </div>
+              ))}
             </div>
           </article>
 
           {/* Estadísticas */}
-          <article data-revelar style={{ "--retraso": "240ms" } as React.CSSProperties} className="group relative overflow-hidden rounded-[2rem] border border-foreground/10 bg-gradient-to-br from-superficie to-card p-8 md:col-span-4">
+          <article data-revelar style={{ "--retraso": "0ms" } as React.CSSProperties} className="group relative overflow-hidden rounded-[2rem] border border-foreground/10 bg-gradient-to-br from-superficie to-card p-8 md:col-span-6 lg:grid lg:grid-cols-[1fr_1.5fr] lg:items-center lg:gap-10">
             <Encabezado icono={BarChart3} titulo="Tu consultorio en números">
               Pacientes atendidos, asistencia y motivos de consulta más frecuentes. Solo lo ves vos, sin comparaciones con otros colegas.
             </Encabezado>
@@ -147,25 +191,11 @@ export default function Funciones() {
               alt="Panel «Tu consultorio en números»: pacientes atendidos, admisiones, sesiones con su asistencia, derivaciones, motivos de consulta y actividades"
               width={1100}
               height={840}
-              sizes="(min-width: 768px) 40vw, 90vw"
-              className="mt-8 h-auto w-full rounded-2xl border border-foreground/10 transition-transform duration-500 group-hover:-translate-y-1"
+              sizes="(min-width: 1024px) 640px, 90vw"
+              className="mt-8 h-auto w-full rounded-2xl lg:mt-0 border border-foreground/10 transition-transform duration-500 group-hover:-translate-y-1"
             />
           </article>
 
-          {/* Crisis */}
-          <article data-revelar style={{ "--retraso": "360ms" } as React.CSSProperties} className="group relative overflow-hidden rounded-[2rem] border border-foreground/10 bg-card p-8 md:col-span-2">
-            <Encabezado icono={LifeBuoy} titulo="Aviso de crisis">
-              Tu paciente te avisa con un toque desde su cuenta y, si quiere, también a una persona de confianza.
-            </Encabezado>
-            <div className="mt-8 rounded-2xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-crema transition-transform duration-500 group-hover:-translate-y-1">
-              Avisar a mi psicólogo/a
-            </div>
-            <ul className="mt-5 space-y-3 text-sm text-crema/70">
-              <li>Te llega al instante en el sistema y por email, con el día y la hora.</li>
-              <li>Nunca se manda el motivo: lo hablan ustedes.</li>
-              <li>Tu paciente ve los teléfonos de emergencia: 911 y 0800 999 0091.</li>
-            </ul>
-          </article>
         </div>
       </div>
     </section>
