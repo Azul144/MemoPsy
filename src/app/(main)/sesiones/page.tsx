@@ -31,6 +31,7 @@ import { es } from "date-fns/locale"
 import { cn } from "@/lib/utils"
 import EncabezadoPagina from "@/components/sistema/EncabezadoPagina";
 import { avisoExito, avisoError, confirmar } from "@/lib/avisos";
+import ResumenDelDia from "@/components/recepcion/ResumenDelDia";
 import DialogoPago, { type PagoSesion, type MedioDePago } from "@/components/sesiones/DialogoPago";
 import DialogoHorarios from "@/components/sesiones/DialogoHorarios";
 import HorariosDeAtencion from "@/components/sesiones/HorariosDeAtencion";
@@ -1181,7 +1182,9 @@ const handleUpdateSesion = async () => {
 
   // El psicólogo entra directo a su agenda de turnos; recepción, a registrar turnos
   // Pestañas que ve esta persona: si es una sola, no se muestra la barra de pestañas
-  const cantidadPestanas = [puedeRegistrarSesiones, puedeVerTodaLaAgenda && puedeRegistrarSesiones, !!session?.user?.psicologoId, !!session?.user?.pacienteId, soloConsulta].filter(Boolean).length
+  // «Mi día»: los pacientes nuevos y los turnos que dio la recepcionista (mismo permiso que pide la API)
+  const veMiDia = permisos.includes("Asignar Profesional")
+  const cantidadPestanas = [puedeRegistrarSesiones, puedeVerTodaLaAgenda && puedeRegistrarSesiones, veMiDia, !!session?.user?.psicologoId, !!session?.user?.pacienteId, soloConsulta].filter(Boolean).length
 
   // Del lado del paciente se habla de "sesiones" (el psicólogo da turnos)
   const soloPaciente = !!session?.user?.pacienteId && !session?.user?.psicologoId && !puedeRegistrarSesiones
@@ -1226,6 +1229,11 @@ const handleUpdateSesion = async () => {
               {puedeVerTodaLaAgenda && puedeRegistrarSesiones && (
                 <TabsTrigger value="atender" className="shrink-0 px-3 sm:px-6">
                   Atender ahora
+                </TabsTrigger>
+              )}
+              {veMiDia && (
+                <TabsTrigger value="mi-dia" className="shrink-0 px-3 sm:px-6">
+                  Mi día
                 </TabsTrigger>
               )}
               {session?.user?.psicologoId && (
@@ -1282,6 +1290,16 @@ const handleUpdateSesion = async () => {
                     darTurnoEnHorario(h)
                   }}
                 />
+              </TabsContent>
+            )}
+
+            {veMiDia && (
+              <TabsContent value="mi-dia" className="space-y-4">
+                <Card style={{ backgroundColor: "var(--card)" }}>
+                  <CardContent className="pt-6">
+                    <ResumenDelDia />
+                  </CardContent>
+                </Card>
               </TabsContent>
             )}
 

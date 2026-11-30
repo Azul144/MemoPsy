@@ -3,9 +3,10 @@
 // Pantalla de SOLO LECTURA para el Auditor y el Administrador (RF 4.2).
 
 import { useCallback, useEffect, useState } from "react"
+import Link from "next/link"
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
-import { AlertCircle, ChevronLeft, ChevronRight, Eye, Filter, Loader2, XCircle } from "lucide-react"
+import { AlertCircle, CalendarCheck, ChevronLeft, ChevronRight, Eye, Filter, Loader2, XCircle } from "lucide-react"
 import EncabezadoPagina from "@/components/sistema/EncabezadoPagina"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -153,6 +154,11 @@ export default function AuditoriaPage() {
           <Badge variant="outline" className="border-sky-500 px-3 py-1 text-info">
             <Eye className="mr-1.5 h-3.5 w-3.5" /> Solo lectura
           </Badge>
+          <Button asChild variant="outline" className="border-dorado/60 text-dorado">
+            <Link href="/auditoria/recepcion">
+              <CalendarCheck className="mr-1.5 h-4 w-4" /> Recepción del día
+            </Link>
+          </Button>
         </EncabezadoPagina>
 
         {/* Filtros */}

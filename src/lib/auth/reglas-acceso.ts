@@ -51,6 +51,7 @@ export const REGLAS_PAGINAS: Regla[] = [
   { ruta: "/informes/carpetas/[id]", permisos: HISTORIA_CLINICA },
   { ruta: "/informes/carpetas", permisos: HISTORIA_CLINICA },
   { ruta: "/informes", permisos: ["Ver Informes", "Registrar Informe"] },
+  { ruta: "/auditoria/recepcion", permisos: ["Ver Auditoría"] },
   { ruta: "/auditoria", permisos: ["Ver Auditoría"] },
   // RF 4.3 - Aviso de crisis al psicólogo (la página y la API controlan además que sea un paciente)
   { ruta: "/crisis", permisos: "cualquiera" },
@@ -193,6 +194,8 @@ export const REGLAS_API: Regla[] = [
 
   // Auditoría (RF 1.4): solo lectura
   { ruta: "/api/auditoria", metodos: ["GET"], permisos: ["Ver Auditoría"] },
+  // «Mi día» de recepción: la recepcionista ve lo suyo; el administrador y el auditor, lo de todas
+  { ruta: "/api/recepcion/resumen", metodos: ["GET"], permisos: ["Asignar Profesional", "Ver Auditoría"] },
 ];
 
 // "/api/usuarios/[id]/estado" → /^\/api\/usuarios\/[^/]+\/estado\/?$/
