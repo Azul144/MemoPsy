@@ -1,6 +1,7 @@
 // src/components/landing/ParaQuien.tsx
 // Sitio público: los beneficios para el psicólogo, que es quien contrata MemoPsy. Lo que reciben sus
 // pacientes se presenta como un valor agregado de su consultorio. Cada uno lo respalda una función real.
+import FondoAnimado from "@/components/comunes/FondoAnimado";
 import { Stethoscope, HeartHandshake, UsersRound, Mic, BellRing, ShieldCheck, CalendarDays, Repeat } from "lucide-react";
 
 const roles = [
@@ -28,8 +29,9 @@ const roles = [
 
 export default function ParaQuien() {
   return (
-    <section id="beneficios" className="px-6 py-16 sm:py-24">
-      <div className="mx-auto max-w-6xl">
+    <section id="beneficios" className="relative overflow-hidden px-6 py-20 sm:py-28">
+      <FondoAnimado className="desvanecer-bordes" />
+      <div className="relative mx-auto max-w-6xl">
         <h2 data-revelar className="titulo max-w-2xl text-4xl text-balance text-crema sm:text-5xl">Lo que gana tu consultorio</h2>
 
         <div className="mt-14 space-y-12">

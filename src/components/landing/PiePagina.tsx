@@ -35,7 +35,7 @@ export default function PiePagina() {
   const anio = new Date().getFullYear();
 
   return (
-    <footer id="sobre-nosotros" className="relative overflow-hidden border-t border-foreground/10 bg-card px-6">
+    <footer id="sobre-nosotros" className="relative overflow-hidden border-t border-foreground/10 bg-card/50 px-6 backdrop-blur-sm">
       <div className="relative mx-auto grid max-w-6xl gap-12 pt-14 pb-10 sm:pt-20 lg:grid-cols-[1.2fr_1.2fr_1fr] lg:gap-16">
 
         {/* Marca */}

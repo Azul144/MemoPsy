@@ -26,11 +26,9 @@ const pasos = [
 
 export default function ComoFunciona() {
   return (
-    <section id="como-funciona" className="relative overflow-hidden bg-gradient-to-b from-background via-superficie to-background px-6 py-20 sm:py-28">
-      <FondoAnimado intensidad="suave" />
-      {/* El brillo se desvanece arriba y abajo: sin bordes rectos con los paneles crema */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-background to-transparent" />
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent" />
+    <section id="como-funciona" className="relative overflow-hidden px-6 py-20 sm:py-28">
+      {/* Luces que se mueven, desvanecidas arriba y abajo: sin bordes rectos con los paneles crema */}
+      <FondoAnimado className="desvanecer-bordes" />
       <div data-revelar className="relative mx-auto max-w-3xl text-center">
         <h2 className="titulo text-4xl text-balance text-crema sm:text-5xl">Cómo funciona</h2>
         <p className="mx-auto mt-4 max-w-xl text-lg text-balance text-crema/75">

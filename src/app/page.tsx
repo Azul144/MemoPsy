@@ -13,9 +13,9 @@ import AnimarAlScroll from "@/components/landing/AnimarAlScroll";
 export default function Home() {
   // La portada queda siempre en modo oscuro, aunque el sistema esté en modo claro
   return (
-    <div className="tema-oscuro bg-background">
+    <div className="tema-oscuro fondo-landing">
       <Encabezado />
-      <main className="min-h-screen bg-background text-foreground">
+      <main className="min-h-screen text-foreground">
         <Portada />
         <AsiSeVe />
         <LoQueCambia />

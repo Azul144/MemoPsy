@@ -161,6 +161,24 @@
   color-scheme: light;
 }
 
+/* Landing: fondo verde con luces suaves (verde y un toque dorado), como el de la portada, en toda la
+   página. Queda fijo mientras se baja, así cada parte verde tiene su degradé y no un color plano */
+.fondo-landing {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(55rem 40rem at 88% 10%, rgba(62, 124, 122, 0.34), transparent 70%),
+    radial-gradient(48rem 38rem at 6% 62%, rgba(62, 124, 122, 0.24), transparent 70%),
+    radial-gradient(40rem 30rem at 72% 96%, rgba(241, 199, 122, 0.09), transparent 70%);
+  background-attachment: fixed;
+}
+/* Las luces animadas de cada sección se desvanecen en los bordes (sin pintar un color encima) */
+.desvanecer-bordes {
+  mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent);
+}
+.desvanecer-abajo {
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
 /* Landing: las secciones crema son paneles redondeados que flotan sobre el fondo oscuro,
    con aire a los costados y arriba/abajo, en vez de franjas que cortan de golpe */
 .panel-landing {

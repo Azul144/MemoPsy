@@ -35,9 +35,8 @@ export default function Portada() {
   return (
     <section id="inicio" className="relative overflow-hidden px-6 pt-6 pb-14 sm:pt-8 sm:pb-20 lg:pt-10">
       {/* Luces que se mueven despacio en el fondo */}
-      <FondoAnimado />
-      {/* El fondo se desvanece hacia abajo: sin corte recto con la sección siguiente */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-background" />
+      {/* Las luces se desvanecen hacia abajo: sin corte recto con la sección siguiente */}
+      <FondoAnimado className="desvanecer-abajo" />
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 sm:gap-16 lg:grid-cols-[1.05fr_1fr]">
         {/* Texto */}
