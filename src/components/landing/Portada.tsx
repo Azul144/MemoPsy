@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import FondoAnimado from "@/components/comunes/FondoAnimado";
-import { CalendarClock, Lock, Mail, ShieldCheck, KeyRound } from "lucide-react";
+import { BellRing, CalendarClock, Lock, ShieldCheck, KeyRound } from "lucide-react";
 
 // Tarjetitas que "flotan" sobre la foto: muestran lo que hace el sistema
 const tarjetas = [
@@ -23,9 +23,9 @@ const tarjetas = [
     retraso: "1s",
   },
   {
-    icono: Mail,
+    icono: BellRing,
     titulo: "Recordatorio enviado",
-    detalle: "Por email, 24 h antes",
+    detalle: "Por email y WhatsApp, 24 h antes",
     posicion: "bottom-8 left-2 lg:-left-6",
     retraso: "1.3s",
   },
