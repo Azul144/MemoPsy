@@ -11,13 +11,15 @@ import type { EstadisticasPsicologo, Periodo } from "@/lib/estadisticas/psicolog
 
 const MINIMO_PARA_GRAFICO = 5;
 
-function Indicador({ icono: Icono, valor, rotulo, detalle }: { icono: typeof Users; valor: string | number; rotulo: string; detalle?: string }) {
+function Indicador({ icono: Icono, valor, rotulo, detalle = [] }: { icono: typeof Users; valor: string | number; rotulo: string; detalle?: string[] }) {
   return (
     <div className="rounded-2xl border border-foreground/10 bg-background/60 p-4">
       <Icono className="h-4 w-4 text-dorado" aria-hidden="true" />
       <p className="mt-2 text-3xl font-semibold tabular-nums text-foreground">{valor}</p>
       <p className="text-sm text-crema/70">{rotulo}</p>
-      {detalle && <p className="mt-0.5 text-xs text-tenue">{detalle}</p>}
+      {detalle.map((linea) => (
+        <p key={linea} className="mt-0.5 text-xs text-tenue">{linea}</p>
+      ))}
     </div>
   );
 }
@@ -116,7 +118,7 @@ export default function PanelEstadisticas() {
               rotulo="Sesiones realizadas"
               detalle={
                 datos.sesiones.asistencia !== null
-                  ? `${datos.sesiones.asistencia} % de asistencia · ${datos.sesiones.presenciales} presenciales, ${datos.sesiones.remotas} remotas`
+                  ? [`${datos.sesiones.asistencia} % de asistencia`, `${datos.sesiones.presenciales} presenciales · ${datos.sesiones.remotas} remotas`]
                   : undefined
               }
             />
@@ -124,7 +126,7 @@ export default function PanelEstadisticas() {
               icono={Stethoscope}
               valor={datos.derivaciones.total}
               rotulo="Derivaciones"
-              detalle={datos.derivaciones.total ? `${pendientes} pendiente${pendientes === 1 ? "" : "s"}` : undefined}
+              detalle={datos.derivaciones.total ? [`${pendientes} pendiente${pendientes === 1 ? "" : "s"}`] : undefined}
             />
           </div>
 

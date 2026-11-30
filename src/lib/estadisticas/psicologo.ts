@@ -51,17 +51,18 @@ export async function estadisticasDelPsicologo(ds: DataSource, psicologoId: stri
   const canceladas = n(ses.canceladas);
 
   const [adm] = await ds.query(
-    "SELECT COUNT(*) AS cantidad FROM historia_clinica WHERE id_psicologo = ? AND fecha_admision >= ?",
-    [psicologoId, desde],
+    "SELECT COUNT(*) AS cantidad FROM historia_clinica WHERE id_psicologo = ? AND fecha_admision BETWEEN ? AND ?",
+    [psicologoId, desde, ahora],
   );
 
-  // Motivos: historias en curso durante el período (abiertas, o cerradas dentro de él)
+  // Motivos: historias en curso durante el período (abiertas, o cerradas dentro de él).
+  // Una admisión con fecha futura todavía no cuenta.
   const filasMotivo: { motivo: string | null; cantidad: number }[] = await ds.query(
     `SELECT motivo_principal AS motivo, COUNT(*) AS cantidad
        FROM historia_clinica
-      WHERE id_psicologo = ? AND (fecha_cierre IS NULL OR fecha_cierre >= ?)
+      WHERE id_psicologo = ? AND fecha_admision <= ? AND (fecha_cierre IS NULL OR fecha_cierre >= ?)
       GROUP BY motivo_principal`,
-    [psicologoId, desde],
+    [psicologoId, ahora, desde],
   );
   let sinIndicar = 0;
   let otros = 0;
