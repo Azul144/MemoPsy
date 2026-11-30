@@ -6,9 +6,10 @@ import { Check, X } from "lucide-react";
 const filas = [
   { antes: "Notas en papel o en archivos sueltos que se pierden", despues: "Notas dictadas, ordenadas por IA y guardadas cifradas" },
   { antes: "Buscar el historial del paciente en carpetas", despues: "Todo el historial de cada paciente en un clic" },
-  { antes: "Pacientes que se olvidan del turno o faltan", despues: "Recordatorio automático por email y WhatsApp" },
+  { antes: "Pacientes que se olvidan del turno o faltan", despues: "Recordatorio automático antes de cada turno" },
   { antes: "Coordinar turnos desde tu WhatsApp personal", despues: "Agenda propia: el paciente confirma o reprograma solo" },
   { antes: "Las tareas entre sesiones se retoman de memoria", despues: "Seguimiento por escrito que el paciente ve y responde" },
+  { antes: "Derivar con una nota escrita a mano y perderle el rastro", despues: "Carta de derivación en PDF y seguimiento de la respuesta" },
   { antes: "Datos sensibles sin ninguna protección", despues: "Cifrado, permisos por rol y registro de cada acceso" },
 ];
 

@@ -12,7 +12,7 @@ const pasos = [
   },
   {
     titulo: "El paciente recibe el recordatorio",
-    texto: "Le llega por email y por WhatsApp. Si la sesión es remota, entra a la videollamada de Google Meet con un toque.",
+    texto: "Le llega por email, y por WhatsApp si el consultorio lo activa. Si la sesión es remota, entra a la videollamada de Google Meet con un toque.",
     foto: "/assets/agenda.jpg",
     alt: "Agenda abierta junto a un celular y una lapicera",
   },

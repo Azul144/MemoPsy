@@ -12,6 +12,7 @@ const links = [
   { href: "#funciones", texto: "Funciones" },
   { href: "#como-funciona", texto: "Cómo funciona" },
   { href: "#seguridad", texto: "Seguridad" },
+  { href: "#preguntas", texto: "Preguntas" },
   { href: "#contacto", texto: "Contacto" },
 ];
 

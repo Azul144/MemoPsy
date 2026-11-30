@@ -1,14 +1,9 @@
 // src/components/landing/PiePagina.tsx
-// Sitio público: pie de página con accesos directos, normas y datos de contacto.
+// Sitio público: pie de página con accesos directos y normas. El contacto es por el formulario de
+// demostración (no se publican dirección ni teléfono que no existen).
 import Link from "next/link";
-import { MapPin, Phone, Mail, ShieldCheck, FileLock2, KeyRound } from "lucide-react";
+import { ArrowRight, ShieldCheck, FileLock2, KeyRound } from "lucide-react";
 import LogoMemoPsy from "@/components/comunes/LogoMemoPsy"
-
-const contacto = [
-  { icono: MapPin, texto: "Av. 25 de Mayo 450, Oficina 2, Formosa (P3600)" },
-  { icono: Phone, texto: "+54 370 400-1234" },
-  { icono: Mail, texto: "contacto@memopsy.com", href: "mailto:contacto@memopsy.com" },
-];
 
 // Enlaces en dos grupos cortos
 const grupos = [
@@ -18,6 +13,7 @@ const grupos = [
       { href: "#funciones", texto: "Funciones" },
       { href: "#como-funciona", texto: "Cómo funciona" },
       { href: "#seguridad", texto: "Seguridad" },
+      { href: "#preguntas", texto: "Preguntas frecuentes" },
     ],
   },
   {
@@ -89,20 +85,16 @@ export default function PiePagina() {
         {/* Contacto */}
         <div>
           <h2 className="text-xs font-semibold tracking-widest text-dorado uppercase">Contacto</h2>
-          <ul className="mt-5 space-y-4">
-            {contacto.map((c) => (
-              <li key={c.texto} className="flex items-center gap-3 text-crema/75">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                  <c.icono className="h-4 w-4 text-dorado" />
-                </span>
-                {c.href ? (
-                  <a href={c.href} className="transition-colors hover:text-dorado">{c.texto}</a>
-                ) : (
-                  <span>{c.texto}</span>
-                )}
-              </li>
-            ))}
-          </ul>
+          <p className="mt-5 max-w-xs leading-relaxed text-crema/75">
+            ¿Querés ver MemoPsy funcionando? Dejanos tus datos y te escribimos para coordinar una reunión.
+          </p>
+          <a
+            href="#contacto"
+            className="mt-5 inline-flex items-center gap-2 rounded-full border border-primary/70 px-5 py-2.5 font-semibold text-dorado transition-colors hover:bg-primary/10"
+          >
+            Pedir una demostración
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
         </div>
       </div>
 

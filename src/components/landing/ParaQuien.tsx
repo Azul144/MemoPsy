@@ -10,7 +10,7 @@ const roles = [
     icono: Stethoscope,
     beneficios: [
       { icono: Mic, titulo: "Notas en minutos", texto: "Dictás la sesión y la IA ordena la nota. Vos la revisás." },
-      { icono: BellRing, titulo: "Menos ausencias", texto: "El paciente recibe el recordatorio por email y WhatsApp." },
+      { icono: BellRing, titulo: "Menos ausencias", texto: "El paciente recibe el recordatorio por email, y por WhatsApp si lo activás." },
       { icono: ShieldCheck, titulo: "Tranquilidad legal", texto: "Notas cifradas y registro de cada acceso." },
     ],
   },
@@ -21,7 +21,7 @@ const roles = [
     beneficios: [
       { icono: CalendarDays, titulo: "Sus turnos a mano", texto: "Y la videollamada a un toque, si la sesión es remota." },
       { icono: Repeat, titulo: "Reprograman solos", texto: "Eligen otro horario libre sin llamarte." },
-      { icono: LifeBuoy, titulo: "Te avisan si están mal", texto: "Con un toque desde su cuenta te avisan y te llega al WhatsApp." },
+      { icono: LifeBuoy, titulo: "Te avisan si están mal", texto: "Con un toque desde su cuenta te avisan, y también a una persona de confianza." },
     ],
   },
 ];
