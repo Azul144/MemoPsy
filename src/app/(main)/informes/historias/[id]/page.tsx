@@ -409,18 +409,23 @@ export default function HistoriaClinicaPage({ params }: { params: Promise<{ id: 
             </div>
           </Seccion>
 
-          <div className="flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-borde bg-card p-4">
-            {mensaje && (
-              <p className={`mr-auto flex items-center gap-2 text-sm ${mensaje.tipo === "ok" ? "text-exito" : "text-aviso"}`}>
-                {mensaje.tipo === "ok" ? <CheckCircle2 className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
-                {mensaje.texto}
-              </p>
-            )}
-            {!mensaje && cambios && <p className="mr-auto text-sm text-tenue">Hay cambios sin guardar.</p>}
-            <Button type="submit" disabled={guardando} className="bg-primary text-primary-foreground hover:bg-opacity-80">
-              {guardando ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-              {tieneHistoria ? "Guardar cambios" : "Abrir historia clínica"}
-            </Button>
+          {/* Barra de guardado flotante: queda a mano mientras se completa cualquier apartado
+              y, al llegar al final del formulario, se apoya debajo del Cierre (sin caja vacía) */}
+          <div className="pointer-events-none sticky bottom-4 z-20 flex justify-end">
+            <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-3 rounded-full border border-borde bg-card/95 py-2 pl-5 pr-2 shadow-lg backdrop-blur">
+              {mensaje && (
+                <p className={`flex items-center gap-2 text-sm ${mensaje.tipo === "ok" ? "text-exito" : "text-aviso"}`}>
+                  {mensaje.tipo === "ok" ? <CheckCircle2 className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
+                  {mensaje.texto}
+                </p>
+              )}
+              {!mensaje && cambios && <p className="text-sm text-tenue">Hay cambios sin guardar.</p>}
+              {!mensaje && !cambios && tieneHistoria && <p className="text-sm text-tenue">Todo guardado.</p>}
+              <Button type="submit" disabled={guardando} className="rounded-full bg-primary text-primary-foreground hover:bg-opacity-80">
+                {guardando ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                {tieneHistoria ? "Guardar cambios" : "Abrir historia clínica"}
+              </Button>
+            </div>
           </div>
         </form>
 
