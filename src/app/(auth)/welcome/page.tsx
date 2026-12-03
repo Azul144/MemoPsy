@@ -325,20 +325,24 @@ export default function WelcomePage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 {modulosPermitidos.map((modulo, i) => {
                   const IconComponent = modulo.icon;
+                  // Con una cantidad impar, la última tarjeta ocupa todo el ancho (en horizontal) para no dejar un hueco
+                  const ancha = modulosPermitidos.length % 2 === 1 && i === modulosPermitidos.length - 1;
                   return (
                     <button
                       key={modulo.id}
                       type="button"
                       onClick={() => navigateToModule(modulo.ruta)}
-                      className="entrar group flex flex-col rounded-3xl border border-foreground/10 bg-card p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl hover:shadow-black/30 focus-visible:outline-2 focus-visible:outline-primary"
+                      className={`entrar group flex flex-col rounded-3xl border border-foreground/10 bg-card p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl hover:shadow-black/30 focus-visible:outline-2 focus-visible:outline-primary ${ancha ? "sm:col-span-2 sm:flex-row sm:items-center sm:gap-5" : ""}`}
                       style={{ animationDelay: `${0.35 + i * 0.08}s` }}
                     >
-                      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 transition-colors group-hover:bg-primary">
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/15 transition-colors group-hover:bg-primary">
                         <IconComponent className="h-6 w-6 text-dorado transition-colors group-hover:text-primary-foreground" />
                       </span>
-                      <span className="mt-5 text-xl font-semibold">{modulo.nombre}</span>
-                      <span className="mt-1 flex-1 text-crema/65">{modulo.descripcion}</span>
-                      <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-dorado">
+                      <span className={`flex flex-1 flex-col ${ancha ? "sm:mt-0" : ""} mt-5`}>
+                        <span className="text-xl font-semibold">{modulo.nombre}</span>
+                        <span className="mt-1 flex-1 text-crema/65">{modulo.descripcion}</span>
+                      </span>
+                      <span className={`mt-5 inline-flex items-center gap-2 text-sm font-semibold text-dorado ${ancha ? "sm:mt-0 sm:shrink-0" : ""}`}>
                         Entrar
                         <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                       </span>
