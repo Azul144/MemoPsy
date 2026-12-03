@@ -2,7 +2,7 @@
 // Única fuente de verdad de los módulos del sistema (menú y panel de bienvenida).
 // Antes esta lista estaba copiada en 15 páginas; ahora todas la importan desde acá.
 // Para agregar o cambiar un módulo (ruta, ícono, descripción o permisos), se edita solo este archivo.
-import { Users, Calendar, Shield, FileText, ScrollText, type LucideIcon } from "lucide-react";
+import { Users, Calendar, Shield, FileText, ScrollText, Wallet, type LucideIcon } from "lucide-react";
 
 export interface ModuloConfig {
   id: string;
@@ -29,6 +29,14 @@ export const MODULOS_DISPONIBLES: ModuloConfig[] = [
     icon: Calendar,
     ruta: "/sesiones",
     permisosRequeridos: ["Ver Sesiones", "Registrar Sesión", "Editar Sesión", "Eliminar Sesión", "Asignar Profesional"],
+  },
+  {
+    id: "pagos",
+    nombre: "Pagos",
+    descripcion: "Pagos de las sesiones, comprobantes y totales cobrados",
+    icon: Wallet,
+    ruta: "/pagos",
+    permisosRequeridos: ["Registrar Pago"],
   },
   {
     id: "perfiles",

@@ -12,6 +12,7 @@ import { alcanceSesiones } from "@/lib/auth/alcance-sesiones"
 import { initializeDatabase } from "@/lib/database"
 import { SesionEntity, MedioDePagoEntity } from "@/entities"
 import { ESTADOS_PAGO, datosPago, pideComprobante, puedeVerPagos } from "@/lib/sesiones/pagos"
+import { nombreDeUsuario } from "@/lib/pagos/usuario"
 import { notificarRecepcion } from "@/lib/notificaciones/notificar"
 
 const pagoSchema = z
@@ -72,10 +73,7 @@ async function manejarPATCH(request: NextRequest, { params }: { params: Promise<
         return NextResponse.json({ error: mensaje, details: [{ path: ["comprobante"], message: mensaje }] }, { status: 400 })
       }
       // Quién lo registra queda guardado: si se edita el pago, pasa a figurar quien lo cambió
-      const persona = session.user.persona
-      const nombre = persona ? `${persona.nombre ?? ""} ${persona.apellido ?? ""}`.trim() : ""
-      const perfil = (session.user.perfiles ?? []).map((p: any) => p?.nombre).filter(Boolean)[0]
-      const quien = `${nombre || session.user.email || "Usuario"}${perfil ? ` (${perfil})` : ""}`.slice(0, 120)
+      const quien = nombreDeUsuario(session.user)
 
       sesion.estadoPago = "Pagado"
       sesion.medioDePago = medio

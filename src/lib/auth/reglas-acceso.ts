@@ -39,6 +39,8 @@ export const REGLAS_PAGINAS: Regla[] = [
   { ruta: "/perfiles/listar", permisos: ["Ver Perfiles"] },
   { ruta: "/perfiles", permisos: GESTIONA_PERFILES },
   { ruta: "/sesiones", permisos: AGENDA },
+  // RF 3.5 - Lista de pagos y comprobantes: psicólogo (lo suyo) y recepción (todo)
+  { ruta: "/pagos", permisos: ["Registrar Pago"] },
   { ruta: "/informes/registrar", permisos: ["Registrar Informe"] },
   { ruta: "/informes/editar/[id]", permisos: ["Editar Informe"] },
   { ruta: "/informes/detalle/[id]", permisos: ["Ver Informes"] },
@@ -144,6 +146,10 @@ export const REGLAS_API: Regla[] = [
   // RF 4.3 - Aviso de crisis al psicólogo (la ruta valida además que sea un paciente)
   { ruta: "/api/crisis/aviso", metodos: ["POST"], permisos: "cualquiera" },
   { ruta: "/api/medios-de-pago", metodos: ["GET"], permisos: ["Registrar Pago"] },
+  // RF 3.5 - Lista de pagos, su PDF y el comprobante de cada pago (las rutas filtran por alcance)
+  { ruta: "/api/pagos", metodos: ["GET"], permisos: ["Registrar Pago"] },
+  { ruta: "/api/pagos/pdf", metodos: ["GET"], permisos: ["Registrar Pago"] },
+  { ruta: "/api/pagos/[id]/comprobante", metodos: ["GET"], permisos: ["Registrar Pago"] },
   { ruta: "/api/estados", metodos: ["GET"], permisos: AGENDA },
   { ruta: "/api/estados/[id]", metodos: ["GET"], permisos: AGENDA },
   { ruta: "/api/estados/[id]", metodos: ["PUT", "DELETE"], permisos: ["Eliminar Sesión"] },

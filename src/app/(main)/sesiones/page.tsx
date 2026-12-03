@@ -25,7 +25,7 @@ import { Calendar } from "@/components/ui/calendar"
 import { DIAS_NO_HABILES, MENSAJE_DIA_NO_HABIL, esDiaHabil, esFechaHabil, proximoDiaHabil } from "@/lib/validaciones/dias-habiles"
 import { Badge } from "@/components/ui/badge"
 import { TypographyP } from '@/components/ui/typography';
-import { Loader2, X, CalendarIcon, CalendarClock, Plus, Users, User, Brain, Clock, MapPin, Activity, Check, Pencil, Wallet, Video, Send, Sun, Moon, UserPlus } from "lucide-react"
+import { Loader2, X, CalendarIcon, CalendarClock, Plus, Users, User, Brain, Clock, MapPin, Activity, Check, Pencil, Wallet, Video, Send, Sun, Moon, UserPlus, FileText } from "lucide-react"
 import { format, parseISO, isSameDay } from "date-fns"
 import { es } from "date-fns/locale"
 import { cn } from "@/lib/utils"
@@ -1112,6 +1112,18 @@ const handleUpdateSesion = async () => {
                                 >
                                     <Wallet className="h-3.5 w-3.5" />
                                     Pago
+                                </Button>
+                            )}
+                            {verPago && sesion.pago?.estado === "Pagado" && (
+                                <Button
+                                    asChild
+                                    variant="outline"
+                                    className={cn(claseBoton, "border-emerald-500/60 text-exito hover:bg-emerald-500/15 hover:text-exito")}
+                                >
+                                    <a href={`/api/pagos/${sesion.id}/comprobante`} title="Descargar el comprobante del pago (PDF)">
+                                        <FileText className="h-3.5 w-3.5" />
+                                        Comprobante
+                                    </a>
                                 </Button>
                             )}
                             {puedeReprogramar && (
