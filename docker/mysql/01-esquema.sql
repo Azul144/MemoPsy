@@ -354,6 +354,8 @@ CREATE TABLE `sesion` (
   `id_medio_de_pago` int DEFAULT NULL,
   `monto` decimal(10,2) DEFAULT NULL,
   `fecha_pago` datetime DEFAULT NULL,
+  `comprobante_pago` varchar(60) DEFAULT NULL,
+  `pago_registrado_por` varchar(120) DEFAULT NULL,
   `id_horario_pactado` int DEFAULT NULL,
   `fecha_pactada` date DEFAULT NULL,
   PRIMARY KEY (`id_sesion`),

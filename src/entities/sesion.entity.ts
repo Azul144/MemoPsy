@@ -47,6 +47,14 @@ export class SesionEntity extends BaseEntity {
   @Column({ name: "fecha_pago", type: "datetime", nullable: true })
   fechaPago: Date | null;
 
+  // Número de operación del QR o la transferencia (el respaldo del cobro)
+  @Column({ name: "comprobante_pago", type: "varchar", length: 60, nullable: true })
+  comprobantePago: string | null;
+
+  // Quién registró el pago, con su perfil (p. ej. "Sofía Romero (Recepcionista)")
+  @Column({ name: "pago_registrado_por", type: "varchar", length: 120, nullable: true })
+  pagoRegistradoPor: string | null;
+
   // RF 3.6 - Si el turno lo creó un horario pactado: cuál y para qué fecha (así no se vuelve a crear)
   @Column({ name: "id_horario_pactado", type: "int", nullable: true })
   horarioPactadoId: number | null;

@@ -11,7 +11,7 @@ import { authConfig } from "@/lib/auth/auth-config"
 import { alcanceSesiones } from "@/lib/auth/alcance-sesiones"
 import { initializeDatabase } from "@/lib/database"
 import { SesionEntity, MedioDePagoEntity } from "@/entities"
-import { ESTADOS_PAGO, datosPago, puedeVerPagos } from "@/lib/sesiones/pagos"
+import { ESTADOS_PAGO, datosPago, pideComprobante, puedeVerPagos } from "@/lib/sesiones/pagos"
 import { notificarRecepcion } from "@/lib/notificaciones/notificar"
 
 const pagoSchema = z
@@ -19,6 +19,7 @@ const pagoSchema = z
     estadoPago: z.enum(ESTADOS_PAGO),
     medioDePagoId: z.coerce.number().int().positive().nullable().optional(),
     monto: z.coerce.number().nonnegative({ message: "El monto no puede ser negativo" }).nullable().optional(),
+    comprobante: z.string().trim().max(60, { message: "El número de comprobante es demasiado largo" }).nullable().optional(),
   })
   .refine((d) => d.estadoPago !== "Pagado" || !!d.medioDePagoId, {
     message: "Indicá cómo se pagó la sesión",
@@ -40,7 +41,7 @@ async function manejarPATCH(request: NextRequest, { params }: { params: Promise<
     if (!validacion.success) {
       return NextResponse.json({ error: "Datos inválidos", details: validacion.error.issues }, { status: 400 })
     }
-    const { estadoPago, medioDePagoId, monto } = validacion.data
+    const { estadoPago, medioDePagoId, monto, comprobante } = validacion.data
 
     const dataSource = await initializeDatabase()
     const sesionRepository = dataSource.getRepository(SesionEntity)
@@ -65,9 +66,22 @@ async function manejarPATCH(request: NextRequest, { params }: { params: Promise<
           { status: 400 },
         )
       }
+      const numero = comprobante?.trim() || null
+      if (pideComprobante(medio.descripcion) && !numero) {
+        const mensaje = "Cargá el número de operación del QR o la transferencia"
+        return NextResponse.json({ error: mensaje, details: [{ path: ["comprobante"], message: mensaje }] }, { status: 400 })
+      }
+      // Quién lo registra queda guardado: si se edita el pago, pasa a figurar quien lo cambió
+      const persona = session.user.persona
+      const nombre = persona ? `${persona.nombre ?? ""} ${persona.apellido ?? ""}`.trim() : ""
+      const perfil = (session.user.perfiles ?? []).map((p: any) => p?.nombre).filter(Boolean)[0]
+      const quien = `${nombre || session.user.email || "Usuario"}${perfil ? ` (${perfil})` : ""}`.slice(0, 120)
+
       sesion.estadoPago = "Pagado"
       sesion.medioDePago = medio
       sesion.monto = monto !== null && monto !== undefined ? monto.toFixed(2) : null
+      sesion.comprobantePago = pideComprobante(medio.descripcion) ? numero : null
+      sesion.pagoRegistradoPor = quien
       // Si ya estaba pagada se conserva la fecha original del pago
       sesion.fechaPago = sesion.fechaPago ?? new Date()
     } else {
@@ -75,6 +89,8 @@ async function manejarPATCH(request: NextRequest, { params }: { params: Promise<
       sesion.medioDePago = null
       sesion.monto = null
       sesion.fechaPago = null
+      sesion.comprobantePago = null
+      sesion.pagoRegistradoPor = null
     }
 
     await sesionRepository.save(sesion)
@@ -86,7 +102,9 @@ async function manejarPATCH(request: NextRequest, { params }: { params: Promise<
 
     return conDetalleAuditoria(
       NextResponse.json({ message: "Pago registrado", pago: datosPago(sesion) }),
-      `Pago ${estadoPago === "Pagado" ? "registrado" : "pendiente"}: ${await describirTurno(dataSource, id)}`,
+      `Pago ${estadoPago === "Pagado" ? "registrado" : "pendiente"}: ${await describirTurno(dataSource, id)}` +
+        (estadoPago === "Pagado" && sesion.medioDePago ? ` · ${sesion.medioDePago.descripcion}` : "") +
+        (sesion.comprobantePago ? ` · comprobante ${sesion.comprobantePago}` : ""),
     )
   } catch (error: any) {
     console.error("Error registrando pago de sesión:", error)

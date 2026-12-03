@@ -1,5 +1,6 @@
 "use client"
-// RF 3.5 - Registrar el pago de una sesión (efectivo, QR del psicólogo u obra social)
+// RF 3.5 - Registrar el pago de una sesión (efectivo, QR del psicólogo, transferencia u obra social).
+// Con QR o transferencia se pide el número de operación: es el comprobante que respalda a quien cobró.
 
 import { useEffect, useState } from "react"
 import { format, parseISO } from "date-fns"
@@ -16,6 +17,8 @@ export interface PagoSesion {
   medio: { id: string; descripcion: string } | null
   monto: number | null
   fecha: string | null
+  comprobante?: string | null
+  registradoPor?: string | null
 }
 
 export interface MedioDePago {
@@ -40,6 +43,9 @@ interface Props {
   onGuardado: (sesionId: string, pago: PagoSesion) => void
 }
 
+// Medios que dejan un número de operación (igual que pideComprobante en lib/sesiones/pagos)
+const pideComprobante = (descripcion?: string) => /qr|transferencia/i.test(descripcion ?? "")
+
 const esParticular = (nombre?: string) => !nombre || nombre.trim().toLowerCase() === "particular"
 
 const claseItem =
@@ -49,12 +55,15 @@ export default function DialogoPago({ sesion, mediosDePago, onClose, onGuardado 
   const [estadoPago, setEstadoPago] = useState("Pendiente")
   const [medioId, setMedioId] = useState("")
   const [monto, setMonto] = useState("")
+  const [comprobante, setComprobante] = useState("")
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [guardando, setGuardando] = useState(false)
 
   const paciente = sesion?.pacientes?.[0]
   const obraSocial = paciente?.obraSocial?.nombre
   const medioObraSocial = mediosDePago.find((m) => m.descripcion.toLowerCase() === "obra social")
+  const medioElegido = mediosDePago.find((m) => String(m.id) === medioId)
+  const conComprobante = pideComprobante(medioElegido?.descripcion)
 
   // Al abrir: carga lo que ya tenía, o sugiere el medio según la obra social del paciente
   useEffect(() => {
@@ -62,6 +71,7 @@ export default function DialogoPago({ sesion, mediosDePago, onClose, onGuardado 
     const pago = sesion.pago
     setEstadoPago(pago?.estado ?? "Pendiente")
     setMonto(pago?.monto != null ? String(pago.monto) : "")
+    setComprobante(pago?.comprobante ?? "")
     setErrores({})
     if (pago?.medio) {
       setMedioId(String(pago.medio.id))
@@ -76,6 +86,8 @@ export default function DialogoPago({ sesion, mediosDePago, onClose, onGuardado 
     if (!sesion) return
     const nuevosErrores: Record<string, string> = {}
     if (estadoPago === "Pagado" && !medioId) nuevosErrores.medioDePagoId = "Indicá cómo se pagó la sesión"
+    if (estadoPago === "Pagado" && conComprobante && !comprobante.trim())
+      nuevosErrores.comprobante = "Cargá el número de operación que figura en el comprobante"
     if (monto && Number(monto) < 0) nuevosErrores.monto = "El monto no puede ser negativo"
     setErrores(nuevosErrores)
     if (Object.keys(nuevosErrores).length > 0) return
@@ -89,6 +101,7 @@ export default function DialogoPago({ sesion, mediosDePago, onClose, onGuardado 
           estadoPago,
           medioDePagoId: estadoPago === "Pagado" ? Number(medioId) : null,
           monto: estadoPago === "Pagado" && monto ? Number(monto) : null,
+          comprobante: estadoPago === "Pagado" && conComprobante ? comprobante.trim() : null,
         }),
       })
       const data = await res.json()
@@ -147,6 +160,13 @@ export default function DialogoPago({ sesion, mediosDePago, onClose, onGuardado 
             </Select>
           </div>
 
+          {sesion?.pago?.estado === "Pagado" && sesion.pago.registradoPor && (
+            <p className="text-xs text-suave">
+              Registrado por <span className="text-foreground">{sesion.pago.registradoPor}</span>
+              {sesion.pago.fecha && ` el ${format(parseISO(sesion.pago.fecha), "dd/MM/yyyy HH:mm")}`}
+            </p>
+          )}
+
           {estadoPago === "Pagado" && (
             <>
               <div className="space-y-2">
@@ -173,6 +193,29 @@ export default function DialogoPago({ sesion, mediosDePago, onClose, onGuardado 
                 </Select>
                 {errores.medioDePagoId && <p className="text-xs text-peligro">{errores.medioDePagoId}</p>}
               </div>
+
+              {conComprobante && (
+                <div className="space-y-2">
+                  <Label htmlFor="comprobante_pago" className="text-suave">N.º de operación / comprobante *</Label>
+                  <Input
+                    id="comprobante_pago"
+                    maxLength={60}
+                    autoComplete="off"
+                    placeholder="Ej.: 7845123690"
+                    value={comprobante}
+                    onChange={(e) => {
+                      setComprobante(e.target.value)
+                      setErrores((er) => ({ ...er, comprobante: "" }))
+                    }}
+                    className={`bg-background text-foreground border-borde-fuerte ${errores.comprobante ? "border-red-500" : ""}`}
+                  />
+                  {errores.comprobante ? (
+                    <p className="text-xs text-peligro">{errores.comprobante}</p>
+                  ) : (
+                    <p className="text-xs text-tenue">Copialo del comprobante que te muestra el paciente. Queda guardado con tu nombre.</p>
+                  )}
+                </div>
+              )}
 
               <div className="space-y-2">
                 <Label htmlFor="monto_pago" className="text-suave">Monto (opcional)</Label>

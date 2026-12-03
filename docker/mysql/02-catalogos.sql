@@ -19,7 +19,8 @@ INSERT INTO `estado` (`id_estado`, `nombre`) VALUES
 INSERT INTO `medio_de_pago` (`id_medio_de_pago`, `descripcion`) VALUES
 (1, 'Efectivo'),
 (2, 'QR del psicólogo'),
-(3, 'Obra social');
+(3, 'Obra social'),
+(4, 'Transferencia');
 
 INSERT INTO `modalidad` (`id_modalidad`, `nombre`) VALUES
 (3, 'Presencial'),

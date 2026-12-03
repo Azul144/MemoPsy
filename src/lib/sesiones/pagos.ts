@@ -14,6 +14,12 @@ export function puedeVerPagos(usuario: { permisos?: { nombre?: string }[] }): bo
   return (usuario.permisos ?? []).some((p) => p?.nombre === PERMISO_PAGOS)
 }
 
+// Medios que dejan un número de operación: el comprobante es obligatorio
+export function pideComprobante(descripcionMedio?: string | null): boolean {
+  const d = (descripcionMedio ?? "").toLowerCase()
+  return d.includes("qr") || d.includes("transferencia")
+}
+
 // Lo que se envía al navegador sobre el pago de una sesión
 export function datosPago(sesion: SesionEntity) {
   return {
@@ -21,5 +27,7 @@ export function datosPago(sesion: SesionEntity) {
     medio: sesion.medioDePago ? { id: sesion.medioDePago.id, descripcion: sesion.medioDePago.descripcion } : null,
     monto: sesion.monto !== null && sesion.monto !== undefined ? Number(sesion.monto) : null,
     fecha: sesion.fechaPago ? sesion.fechaPago.toISOString() : null,
+    comprobante: sesion.comprobantePago ?? null,
+    registradoPor: sesion.pagoRegistradoPor ?? null,
   }
 }

@@ -1050,6 +1050,15 @@ const handleUpdateSesion = async () => {
                                         {sesion.pago.medio?.descripcion}
                                         {sesion.pago.monto != null &&
                                             ` · $ ${sesion.pago.monto.toLocaleString("es-AR", { minimumFractionDigits: 2 })}`}
+                                        {sesion.pago.comprobante && (
+                                            <> · Comprobante <span className="font-mono text-foreground">{sesion.pago.comprobante}</span></>
+                                        )}
+                                    </span>
+                                )}
+                                {sesion.pago.estado === "Pagado" && sesion.pago.registradoPor && (
+                                    <span className="w-full pl-6 text-xs text-tenue">
+                                        Registrado por {sesion.pago.registradoPor}
+                                        {sesion.pago.fecha && ` · ${format(parseISO(sesion.pago.fecha), "dd/MM/yyyy HH:mm")}`}
                                     </span>
                                 )}
                             </div>
