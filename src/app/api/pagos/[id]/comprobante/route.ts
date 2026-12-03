@@ -6,7 +6,7 @@ import { getServerSession } from "next-auth/next"
 import { authConfig } from "@/lib/auth/auth-config"
 import { conAuditoria } from "@/lib/auditoria/con-auditoria"
 import { initializeDatabase } from "@/lib/database"
-import { puedeVerPagos } from "@/lib/sesiones/pagos"
+import { puedeConsultarPagos } from "@/lib/sesiones/pagos"
 import { buscarPago } from "@/lib/pagos/listado"
 import { generarPdfComprobantePago } from "@/lib/pdf/pagos-pdf"
 import { nombreDeUsuario } from "@/lib/pagos/usuario"
@@ -15,7 +15,7 @@ async function manejarGET(_request: NextRequest, { params }: { params: Promise<{
   const { id } = await params
   const session = await getServerSession(authConfig)
   if (!session?.user) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
-  if (!puedeVerPagos(session.user)) return NextResponse.json({ error: "Sin permisos para ver pagos" }, { status: 403 })
+  if (!puedeConsultarPagos(session.user)) return NextResponse.json({ error: "Sin permisos para ver pagos" }, { status: 403 })
   try {
     const pago = await buscarPago(await initializeDatabase(), session.user, id)
     if (!pago) return NextResponse.json({ error: "No hay un pago registrado para ese turno." }, { status: 404 })

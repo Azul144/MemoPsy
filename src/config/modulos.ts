@@ -36,7 +36,7 @@ export const MODULOS_DISPONIBLES: ModuloConfig[] = [
     descripcion: "Pagos de las sesiones, comprobantes y totales cobrados",
     icon: Wallet,
     ruta: "/pagos",
-    permisosRequeridos: ["Registrar Pago"],
+    permisosRequeridos: ["Registrar Pago", "Ver Pagos"],
   },
   {
     id: "perfiles",

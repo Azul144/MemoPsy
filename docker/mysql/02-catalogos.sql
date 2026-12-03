@@ -84,7 +84,8 @@ INSERT INTO `permiso` (`id_permiso`, `nombre`, `descripcion`, `id_modulo`, `id_a
 (773414, 'Ver Sesiones', 'Ver la lista de sesiones programadas', 17, 11),
 (773415, 'Asignar Profesional', 'Asignar un profesional a una sesión', 17, 13140280),
 (773416, 'Registrar Pago', 'Ver y registrar el estado de pago de las sesiones', 17, 5),
-(773417, 'Ver Auditoría', 'Consultar el registro de accesos y modificaciones (solo lectura)', 79, 11);
+(773417, 'Ver Auditoría', 'Consultar el registro de accesos y modificaciones (solo lectura)', 79, 11),
+(773418, 'Ver Pagos', 'Ver la lista de pagos, sus totales y comprobantes (solo lectura)', 17, 11);
 
 INSERT INTO `perfil_tiene_permiso` (`id_perfil`, `id_permiso`) VALUES
 (9, 3),
@@ -116,7 +117,8 @@ INSERT INTO `perfil_tiene_permiso` (`id_perfil`, `id_permiso`) VALUES
 (9, 773416),
 (13, 773416),
 (8, 773417),
-(16, 773417);
+(16, 773417),
+(8, 773418);
 
 
 SET FOREIGN_KEY_CHECKS = 1;
