@@ -5,6 +5,7 @@
 import { initializeDatabase } from "@/lib/database";
 import { NotificacionEntity } from "@/entities";
 import { enviarEmail } from "@/lib/email/brevo";
+import { htmlAlertaWhatsapp } from "@/lib/email/aviso-crisis";
 import type { NivelCrisis } from "./crisis";
 import { enviarTextoWhatsapp } from "./index";
 
@@ -68,14 +69,7 @@ export async function avisarCrisis(pacienteId: number, paciente: string, nivel: 
       await enviarEmail({
         para: p.email,
         asunto: nivel === "riesgo" ? "MemoPsy: aviso urgente de un paciente" : "MemoPsy: un paciente pidió ayuda",
-        html: `
-          <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px;">
-            <h2 style="color: #B42318; margin-top: 0;">${titulo}</h2>
-            <p>Hola ${p.nombre}:</p>
-            <p>${mensaje}</p>
-            <p style="font-size: 13px; color: #555;">Por privacidad, el texto del mensaje no se guarda ni se reenvía.
-            Este aviso también figura en la campanita de MemoPsy.</p>
-          </div>`,
+        html: htmlAlertaWhatsapp({ psicologo: p.nombre, titulo, mensaje }),
       });
     } catch {
       console.error("No se pudo enviar por email el aviso de crisis");

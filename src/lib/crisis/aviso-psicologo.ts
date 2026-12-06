@@ -8,6 +8,7 @@ import { Like, MoreThan } from "typeorm";
 import { initializeDatabase } from "@/lib/database";
 import { NotificacionEntity } from "@/entities";
 import { enviarEmail } from "@/lib/email/brevo";
+import { htmlAvisoCrisis } from "@/lib/email/aviso-crisis";
 import { enviarTextoWhatsapp } from "@/lib/whatsapp";
 import { psicologosDelPaciente } from "@/lib/whatsapp/alerta-crisis";
 import { celularLegible, contactoDelPaciente } from "./contacto-confianza";
@@ -90,13 +91,13 @@ export async function avisarCrisisAlPsicologo(pacienteId: number, paciente: stri
       await enviarEmail({
         para: p.email,
         asunto: "MemoPsy: aviso de crisis de un paciente",
-        html: `
-          <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px;">
-            <h2 style="color: #B42318; margin-top: 0;">${titulo}</h2>
-            <p>Hola ${p.nombre}:</p>
-            <p>${conContacto.replace(/\n/g, "<br>")}</p>
-            <p style="font-size: 13px; color: #555;">Este aviso también figura en la campanita de MemoPsy.</p>
-          </div>`,
+        html: htmlAvisoCrisis({
+          psicologo: p.nombre,
+          paciente,
+          cuando: `${cuando.charAt(0).toUpperCase()}${cuando.slice(1)}`,
+          hora,
+          contacto: contacto ? `${contacto.nombre} (${contacto.vinculo}) · ${celularLegible(contacto.telefono)}` : null,
+        }),
       });
       canales.add("por email");
     } catch {

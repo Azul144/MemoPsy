@@ -7,8 +7,10 @@ const PETROLEO = "#1D4A48";
 const DORADO = "#C9962F";
 const TEXTO = "#2B3A39";
 const SUAVE = "#5F6F6D";
+// Avisos urgentes (crisis): la raya y el título van en rojo
+const ALERTA = "#B42318";
 
-function escapar(texto: string): string {
+export function escapar(texto: string): string {
   return texto.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 }
 
@@ -21,6 +23,8 @@ export interface Email {
   boton?: { texto: string; enlace: string };
   // Letra chica debajo del botón
   notas?: string[];
+  // "alerta" para los avisos de crisis
+  tono?: "normal" | "alerta";
 }
 
 export function sitioMemoPsy(): string {
@@ -59,8 +63,10 @@ export function recuadroDatos(filas: [string, string][]): string {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin: 0 0 20px; background: #F6F8F7; border: 1px solid #E1E7E6; border-radius: 12px;">${renglones}</table>`;
 }
 
-export function marcoEmail({ resumen, titulo, cuerpo, boton, notas = [] }: Email): string {
+export function marcoEmail({ resumen, titulo, cuerpo, boton, notas = [], tono = "normal" }: Email): string {
   const sitio = sitioMemoPsy();
+  const acento = tono === "alerta" ? ALERTA : DORADO;
+  const colorTitulo = tono === "alerta" ? ALERTA : PETROLEO;
   return `<!doctype html>
 <html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapar(titulo)}</title></head>
@@ -78,8 +84,8 @@ export function marcoEmail({ resumen, titulo, cuerpo, boton, notas = [] }: Email
         </td></tr>
         <!-- Tarjeta -->
         <tr><td style="background: #FFFFFF; border-radius: 16px; border: 1px solid #E1E7E6; padding: 36px 36px 28px;">
-          <div style="height: 4px; width: 48px; background: ${DORADO}; border-radius: 4px; margin: 0 0 20px;"></div>
-          <h1 style="margin: 0 0 16px; font-size: 24px; line-height: 1.3; color: ${PETROLEO};">${escapar(titulo)}</h1>
+          <div style="height: 4px; width: 48px; background: ${acento}; border-radius: 4px; margin: 0 0 20px;"></div>
+          <h1 style="margin: 0 0 16px; font-size: 24px; line-height: 1.3; color: ${colorTitulo};">${escapar(titulo)}</h1>
           ${cuerpo}
           ${
             boton
