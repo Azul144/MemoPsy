@@ -5,6 +5,7 @@ import { initializeDatabase } from "@/lib/database";
 import { UsuarioEntity } from "@/entities";
 import { PacienteRepository } from "@/repositories/index";
 import { enviarEmail } from "@/lib/email/brevo";
+import { htmlRestablecerPassword } from "@/lib/email/restablecer-password";
 import { generarToken, MINUTOS_VALIDEZ } from "@/lib/auth/recuperacion";
 import { esEmailValido, normalizarEmail } from "@/lib/validaciones/password";
 import { ipDelPedido, registrarAuditoria } from "@/lib/auditoria/registrar";
@@ -59,7 +60,7 @@ export async function POST(request: Request) {
         await enviarEmail({
           para: usuario.email,
           asunto: "Restablecer tu contraseña de MemoPsy",
-          html: plantillaEmail(enlace),
+          html: htmlRestablecerPassword(usuario.persona?.nombre, enlace),
         });
       }
       // RF 1.4 - Queda en la auditoría que la cuenta pidió restablecer la contraseña (nunca el enlace)
@@ -79,20 +80,4 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json(RESPUESTA);
-}
-
-function plantillaEmail(enlace: string): string {
-  return `
-    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; background: #152B2B; color: #ffffff; padding: 32px; border-radius: 12px;">
-      <h2 style="color: #F1C77A; margin-top: 0;">Restablecer tu contraseña</h2>
-      <p>Recibimos un pedido para restablecer la contraseña de tu cuenta de MemoPsy.</p>
-      <p style="text-align: center; margin: 32px 0;">
-        <a href="${enlace}" style="background: #F1C77A; color: #152B2B; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: bold;">
-          Elegir contraseña nueva
-        </a>
-      </p>
-      <p style="font-size: 13px; color: #cfd8d8;">El enlace vence en ${MINUTOS_VALIDEZ} minutos y sirve una sola vez.</p>
-      <p style="font-size: 13px; color: #cfd8d8;">Si no fuiste vos, ignorá este mensaje: tu contraseña no cambia.</p>
-    </div>
-  `;
 }
