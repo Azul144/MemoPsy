@@ -1,7 +1,8 @@
 // src/lib/pdf/historia-clinica-pdf.ts
 // Arma en memoria el PDF de la historia clínica completa (Ley 26.529, art. 12: cronológica,
 // foliada y completa): identificación, admisión, evolución sesión por sesión (turno, nota clínica
-// e informe de seguimiento de cada día, del primero al último) y cierre. No se guarda en el servidor: la ruta lo genera cuando el psicólogo lo pide.
+// e informe de seguimiento de cada día, del primero al último), cierre y derivaciones. No se guarda en el servidor: la ruta lo genera cuando el psicólogo lo pide.
+// Es la copia que se le entrega al paciente cuando la pide (Ley 26.529, art. 14; Ley 26.657, art. 7, inc. g).
 import { readFile } from "fs/promises";
 import path from "path";
 import { PDFDocument, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
@@ -23,6 +24,7 @@ import { APARTADOS_ADMISION, CAMPOS_IDENTIFICACION, NOMBRE_MOTIVO_CIERRE, edadEn
 import type { HistoriaCompleta } from "@/lib/historia-clinica/datos";
 import type { CarpetaPaciente } from "@/lib/carpetas/datos";
 import { armarRecorrido, diaLargo, horaDelConsultorio } from "@/lib/carpetas/sesiones";
+import { NOMBRE_ESTADO, type Derivacion } from "@/lib/derivaciones/constantes";
 
 const RESPUESTA_ACTIVIDAD: Record<string, string> = { HECHA: "la hizo", NO_PUDE: "no pudo hacerla" };
 
@@ -31,10 +33,12 @@ const fechaDia = (fecha: string | null | undefined) => (fecha ? fecha.slice(0, 1
 
 // carpeta: turnos y seguimientos del paciente, para armar la evolución sesión por sesión.
 // Sin ella, la evolución lista solo las notas clínicas.
+// derivaciones: las que hizo el psicólogo a este paciente (apartado 5, como en la pantalla).
 export async function generarPdfHistoriaClinica(
   datos: HistoriaCompleta,
   generadoPor: string,
   carpeta?: Pick<CarpetaPaciente, "turnos" | "seguimientos"> | null,
+  derivaciones: Derivacion[] = [],
 ): Promise<Uint8Array> {
   const historia = datos.historia;
   if (!historia) throw new Error("El paciente no tiene historia clínica");
@@ -194,7 +198,7 @@ export async function generarPdfHistoriaClinica(
   }
 
   // ---- 4. Cierre ----
-  // El cierre y la firma van juntos: si no entran en la hoja, pasan los dos a la siguiente
+  // Si el cierre no entra entero en la hoja, pasa a la siguiente
   const altoCierre = historia.fechaCierre ? 230 : 130;
   if (y - altoCierre < MARGEN + PIE) nuevaPagina();
   seccion("4. Cierre del tratamiento");
@@ -208,6 +212,40 @@ export async function generarPdfHistoriaClinica(
   } else {
     parrafo("Tratamiento en curso.", MARGEN, 10.5, normal, GRIS);
   }
+
+  // ---- 5. Derivaciones ----
+  // Todas, también las canceladas: la historia clínica tiene que estar completa (Ley 26.529, art. 12).
+  // Van de la más vieja a la más nueva, como el resto de la historia.
+  seccion("5. Derivaciones a otros profesionales");
+  if (derivaciones.length === 0) {
+    parrafo("Sin derivaciones registradas.", MARGEN, 10.5, normal, GRIS);
+  }
+  const enOrden = [...derivaciones].sort((a, b) => a.fechaCreacion.localeCompare(b.fechaCreacion));
+  enOrden.forEach((d, i) => {
+    subtitulo(`Derivación ${i + 1} · ${d.especialidad} · ${formatoFecha(d.fechaCreacion, false)}`);
+    const filas: [string, string][] = [
+      ["Destino", d.destino?.trim() || "-"],
+      ["Prioridad", d.urgencia === "prioritaria" ? "Prioritaria" : "Normal"],
+      ["Estado", NOMBRE_ESTADO[d.estado]],
+      ["Consentimiento", `El paciente estuvo de acuerdo (${formatoFecha(d.consentimiento)})`],
+    ];
+    if (d.fechaTurno) filas.push(["Turno con el profesional", fechaDia(d.fechaTurno)]);
+    ficha(filas);
+    parrafo("Motivo de la derivación", MARGEN, 10, negrita);
+    parrafo(d.motivo.trim() || "-");
+    if (d.sugerencia?.trim()) {
+      parrafo("Evaluación sugerida", MARGEN, 10, negrita);
+      parrafo(d.sugerencia);
+    }
+    if (d.conclusion?.trim()) {
+      parrafo("Respuesta del profesional (contrarreferencia)", MARGEN, 10, negrita);
+      parrafo(d.conclusion);
+    }
+    if (d.adjuntos.length > 0) {
+      parrafo(`Archivos adjuntos: ${d.adjuntos.map((a) => a.nombre).join(", ")}`, MARGEN, 9.5, normal, GRIS);
+    }
+    y -= 6;
+  });
 
   // ---- Firma ----
   asegurarEspacio(80);
