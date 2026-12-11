@@ -24,13 +24,15 @@ const texto = (max: number) => z.string().trim().max(max);
 const nuevaSchema = z.object({
   pacienteId: z.union([z.string(), z.number()]).transform(String).refine((v) => /^\d+$/.test(v), "Paciente inválido."),
   especialidad: z.enum(ESPECIALIDADES_DERIVACION, { message: "Elegí a qué especialidad lo derivás." }),
+  // Si eligió «Otra»: cuál, escrita o dictada (se guarda en lugar de «Otra»)
+  especialidadOtra: texto(60).optional().default(""),
   destino: texto(200).optional().default(""),
   motivo: texto(4000).min(1, "Escribí el motivo de la derivación."),
   sugerencia: texto(2000).optional().default(""),
   urgencia: z.enum(URGENCIAS).default("normal"),
   visiblePaciente: z.boolean().default(true),
   acepta: z.literal(true, { message: "Confirmá que el paciente está de acuerdo con la derivación." }),
-});
+}).refine((d) => d.especialidad !== "Otra" || d.especialidadOtra, { message: "Escribí o dictá a qué especialidad lo derivás." });
 
 async function manejarGET(request: NextRequest) {
   const session = await getServerSession(authConfig);
@@ -62,13 +64,14 @@ async function manejarPOST(request: NextRequest) {
     return NextResponse.json({ error: validacion.error.issues[0]?.message ?? "Datos inválidos" }, { status: 400 });
   }
   const d = validacion.data;
+  const especialidad = d.especialidad === "Otra" ? d.especialidadOtra : d.especialidad;
   try {
     const ds = await initializeDatabase();
     if (!(await atiendeAlPaciente(ds, d.pacienteId, psicologoId))) {
       return NextResponse.json({ error: "Paciente no encontrado." }, { status: 404 });
     }
     const id = await crearDerivacion(ds, d.pacienteId, psicologoId, {
-      especialidad: d.especialidad,
+      especialidad,
       destino: d.destino || null,
       motivo: d.motivo,
       sugerencia: d.sugerencia || null,
@@ -80,7 +83,7 @@ async function manejarPOST(request: NextRequest) {
       await notificarPacientes([d.pacienteId], {
         tipo: "DERIVACION",
         titulo: "Derivación a otro profesional",
-        mensaje: `Tu psicólogo/a te derivó a ${d.especialidad}.\nDescargá la carta en Mi tratamiento → Derivaciones y llevala al turno.`,
+        mensaje: `Tu psicólogo/a te derivó a ${especialidad}.\nDescargá la carta en Mi tratamiento → Derivaciones y llevala al turno.`,
       });
     }
     return NextResponse.json({ id }, { status: 201 });

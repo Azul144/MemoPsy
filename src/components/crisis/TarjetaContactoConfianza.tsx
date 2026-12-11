@@ -10,16 +10,21 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { avisoError, avisoExito } from "@/lib/avisos";
-import { VINCULOS } from "@/lib/crisis/contenido";
+import { VINCULOS, VINCULOS_A_ESCRIBIR } from "@/lib/crisis/contenido";
 import { AYUDA_CELULAR } from "@/lib/telefono";
 
 interface Contacto {
   nombre: string;
   vinculo: string;
+  vinculoOtro: string;
   telefono: string;
 }
 
-const VACIO: Contacto = { nombre: "", vinculo: "", telefono: "" };
+const VACIO: Contacto = { nombre: "", vinculo: "", vinculoOtro: "", telefono: "" };
+
+// Lo guardado: si no es de la lista, es lo que el paciente escribió en «Otro»
+const desdeGuardado = (d: { nombre: string; vinculo: string; telefono: string }): Contacto =>
+  (VINCULOS as readonly string[]).includes(d.vinculo) ? { ...d, vinculoOtro: "" } : { ...d, vinculo: "Otro", vinculoOtro: d.vinculo };
 const estiloCampo = "border-borde-fuerte bg-background text-foreground";
 
 export default function TarjetaContactoConfianza() {
@@ -33,8 +38,8 @@ export default function TarjetaContactoConfianza() {
     fetch("/api/usuarios/me/contacto-confianza")
       .then(async (r) => {
         if (!r.ok) throw new Error();
-        const datos: Contacto | null = await r.json();
-        setContacto(datos ?? VACIO);
+        const datos: Omit<Contacto, "vinculoOtro"> | null = await r.json();
+        setContacto(datos ? desdeGuardado(datos) : VACIO);
         setGuardado(Boolean(datos));
         setAcepta(Boolean(datos));
       })
@@ -105,9 +110,20 @@ export default function TarjetaContactoConfianza() {
         >
           <option value="" disabled>Elegí una opción</option>
           {VINCULOS.map((v) => (
-            <option key={v} value={v}>{v}</option>
+            <option key={v} value={v}>{v === "Otro" ? "Otro (lo escribís vos)" : v}</option>
           ))}
         </select>
+        {VINCULOS_A_ESCRIBIR.includes(contacto.vinculo) && (
+          <Input
+            aria-label="¿Qué es de vos? Escribilo"
+            value={contacto.vinculoOtro}
+            maxLength={50}
+            required
+            placeholder={contacto.vinculo === "Otro familiar" ? "Ej.: tía, abuelo, prima" : "Ej.: vecina, padrino, compañera de trabajo"}
+            onChange={(e) => setContacto({ ...contacto, vinculoOtro: e.target.value })}
+            className={`mt-2 ${estiloCampo}`}
+          />
+        )}
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="contactoTelefono" className="text-texto-2">Celular con WhatsApp</Label>

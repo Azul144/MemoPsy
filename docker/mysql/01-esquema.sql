@@ -106,6 +106,7 @@ CREATE TABLE `historia_clinica` (
   `derivado_por` text,
   `motivo_consulta` text,
   `motivo_principal` varchar(20) DEFAULT NULL,
+  `motivo_principal_otro` text,
   `historia_problema` text,
   `antecedentes_personales` text,
   `antecedentes_familiares` text,
@@ -117,6 +118,7 @@ CREATE TABLE `historia_clinica` (
   `fecha_consentimiento` date DEFAULT NULL,
   `fecha_cierre` date DEFAULT NULL,
   `motivo_cierre` varchar(20) DEFAULT NULL,
+  `motivo_cierre_otro` text,
   `epicrisis` text,
   `fecha_creacion` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `fecha_actualizacion` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -369,6 +371,25 @@ CREATE TABLE `sesion` (
   CONSTRAINT `sesion_ibfk_3` FOREIGN KEY (`id_modalidad`) REFERENCES `modalidad` (`id_modalidad`),
   CONSTRAINT `sesion_ibfk_4` FOREIGN KEY (`id_estado`) REFERENCES `estado` (`id_estado`),
   CONSTRAINT `sesion_ibfk_medio_pago` FOREIGN KEY (`id_medio_de_pago`) REFERENCES `medio_de_pago` (`id_medio_de_pago`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `test_aplicado` (
+  `id_test_aplicado` int NOT NULL AUTO_INCREMENT,
+  `id_paciente` int NOT NULL,
+  `id_psicologo` int NOT NULL,
+  `codigo` varchar(30) NOT NULL,
+  `nombre` text,
+  `evalua` text,
+  `fecha` date NOT NULL,
+  `resultados` text,
+  `interpretacion` text,
+  `fecha_creacion` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `fecha_actualizacion` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_test_aplicado`),
+  KEY `idx_test_aplicado_paciente` (`id_paciente`,`id_psicologo`,`fecha`),
+  KEY `fk_test_aplicado_psicologo` (`id_psicologo`),
+  CONSTRAINT `fk_test_aplicado_paciente` FOREIGN KEY (`id_paciente`) REFERENCES `paciente` (`id_paciente`) ON DELETE CASCADE,
+  CONSTRAINT `fk_test_aplicado_psicologo` FOREIGN KEY (`id_psicologo`) REFERENCES `psicologo` (`id_psicologo`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE `usuario` (

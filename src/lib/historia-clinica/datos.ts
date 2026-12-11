@@ -138,7 +138,9 @@ export type DatosHistoria = Partial<Record<CampoTextoHistoria, string | null>> &
   fechaConsentimiento: string | null;
   fechaCierre: string | null;
   motivoCierre: MotivoCierre | null;
+  motivoCierreOtro: string | null;
   motivoPrincipal: MotivoPrincipal | null;
+  motivoPrincipalOtro: string | null;
 };
 
 // Valida lo que llega del formulario; devuelve los datos limpios o el mensaje de error
@@ -156,7 +158,13 @@ export function validarHistoria(body: any): { datos: DatosHistoria } | { error: 
     fechaCierre: fecha(body.fechaCierre),
     motivoCierre: MOTIVOS_CIERRE.includes(body.motivoCierre) ? body.motivoCierre : null,
     motivoPrincipal: MOTIVOS_PRINCIPALES.includes(body.motivoPrincipal) ? body.motivoPrincipal : null,
+    motivoCierreOtro: null,
+    motivoPrincipalOtro: null,
   };
+  // «Otro» con lo que escribió o dictó el psicólogo
+  const otro = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 200) : "") || null;
+  if (datos.motivoPrincipal === "OTRO") datos.motivoPrincipalOtro = otro(body.motivoPrincipalOtro);
+  if (datos.motivoCierre === "OTRO") datos.motivoCierreOtro = otro(body.motivoCierreOtro);
   for (const campo of CAMPOS_TEXTO_HISTORIA) {
     const valor = typeof body[campo] === "string" ? body[campo].trim() : "";
     if (valor.length > LARGO_MAXIMO_CAMPO) return { error: `Un apartado supera los ${LARGO_MAXIMO_CAMPO} caracteres.` };
@@ -165,8 +173,12 @@ export function validarHistoria(body: any): { datos: DatosHistoria } | { error: 
   if (datos.consentimientoInformado && !datos.fechaConsentimiento) datos.fechaConsentimiento = fechaAdmision;
   if (!datos.consentimientoInformado) datos.fechaConsentimiento = null;
   if (datos.fechaCierre && !datos.motivoCierre) return { error: "Indicá el motivo del cierre." };
+  if (datos.fechaCierre && datos.motivoCierre === "OTRO" && !datos.motivoCierreOtro) {
+    return { error: "Escribí o dictá cuál es el otro motivo del cierre." };
+  }
   if (!datos.fechaCierre) {
     datos.motivoCierre = null;
+    datos.motivoCierreOtro = null;
   } else if (datos.fechaCierre < fechaAdmision) {
     return { error: "La fecha de cierre no puede ser anterior a la de admisión." };
   }

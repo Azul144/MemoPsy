@@ -6,6 +6,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Download, FileText, Loader2, Paperclip, Plus, Save, Stethoscope, Trash2, X } from "lucide-react";
+import DictadoVoz from "@/components/sistema/DictadoVoz";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,7 +31,7 @@ const COLOR_ESTADO: Record<EstadoDerivacion, string> = {
   cancelada: "border-borde text-tenue",
 };
 
-const NUEVA_VACIA = { especialidad: "", destino: "", motivo: "", sugerencia: "", urgencia: "normal", visiblePaciente: true, acepta: false };
+const NUEVA_VACIA = { especialidad: "", especialidadOtra: "", destino: "", motivo: "", sugerencia: "", urgencia: "normal", visiblePaciente: true, acepta: false };
 
 export default function SeccionDerivaciones({ pacienteId, numero }: { pacienteId: string; numero: number }) {
   const [derivaciones, setDerivaciones] = useState<Derivacion[] | null>(null);
@@ -141,9 +142,26 @@ function FormularioNueva({ pacienteId, onCancelar, onCreada }: { pacienteId: str
           >
             <option value="">Elegí una…</option>
             {ESPECIALIDADES_DERIVACION.map((e) => (
-              <option key={e} value={e}>{e}</option>
+              <option key={e} value={e}>{e === "Otra" ? "Otra (la escribís o la dictás)" : e}</option>
             ))}
           </select>
+          {form.especialidad === "Otra" && (
+            <div className="space-y-2 pt-1">
+              <Label htmlFor="der-especialidad-otra" className="text-texto-2">¿Cuál?</Label>
+              <Input
+                id="der-especialidad-otra"
+                value={form.especialidadOtra}
+                maxLength={60}
+                placeholder="Ej.: Gastroenterología"
+                onChange={(e) => cambiar("especialidadOtra", e.target.value)}
+                className={estiloCampo}
+              />
+              <DictadoVoz
+                onTexto={(t) => setForm((f) => ({ ...f, especialidadOtra: f.especialidadOtra ? `${f.especialidadOtra} ${t}` : t }))}
+                disabled={guardando}
+              />
+            </div>
+          )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="der-destino" className="text-texto-2">Profesional o institución (opcional)</Label>
@@ -199,7 +217,7 @@ function FormularioNueva({ pacienteId, onCancelar, onCreada }: { pacienteId: str
         <Button variant="outline" onClick={onCancelar} disabled={guardando}>
           <X className="mr-2 h-4 w-4" /> Cancelar
         </Button>
-        <Button onClick={guardar} disabled={guardando || !form.especialidad || !form.motivo.trim() || !form.acepta} className="bg-primary text-primary-foreground hover:bg-opacity-80">
+        <Button onClick={guardar} disabled={guardando || !form.especialidad || (form.especialidad === "Otra" && !form.especialidadOtra.trim()) || !form.motivo.trim() || !form.acepta} className="bg-primary text-primary-foreground hover:bg-opacity-80">
           {guardando ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
           Guardar derivación
         </Button>

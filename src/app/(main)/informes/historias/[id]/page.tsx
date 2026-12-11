@@ -1,7 +1,7 @@
 // src/app/(main)/informes/historias/[id]/page.tsx
 // Historia clínica de un paciente ([id] = id del paciente): admisión, evolución y cierre.
 // La evolución no se escribe acá: son las notas clínicas del psicólogo sobre este paciente.
-// Abajo, las derivaciones a otros profesionales (Ley 461 de Formosa, art. 11 b).
+// Abajo, las derivaciones a otros profesionales (Ley 461 de Formosa, art. 11 b) y los tests aplicados.
 "use client";
 
 import { use, useEffect, useState } from "react";
@@ -9,6 +9,7 @@ import Link from "next/link";
 import { AlertCircle, CheckCircle2, Download, Flag, Loader2, Lock, NotebookPen, Save } from "lucide-react";
 import EncabezadoPagina from "@/components/sistema/EncabezadoPagina";
 import SeccionDerivaciones from "@/components/derivaciones/SeccionDerivaciones";
+import SeccionTests from "@/components/tests/SeccionTests";
 import DictadoVoz from "@/components/sistema/DictadoVoz";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,7 +47,9 @@ interface DatosPagina {
     fechaConsentimiento: string | null;
     fechaCierre: string | null;
     motivoCierre: MotivoCierre | null;
+    motivoCierreOtro: string | null;
     motivoPrincipal: MotivoPrincipal | null;
+    motivoPrincipalOtro: string | null;
   }) | null;
   evoluciones: { id: string; titulo: string; contenido: string; fecha: string }[];
 }
@@ -57,7 +60,9 @@ type Formulario = Record<CampoTextoHistoria, string> & {
   fechaConsentimiento: string;
   fechaCierre: string;
   motivoCierre: MotivoCierre | "";
+  motivoCierreOtro: string;
   motivoPrincipal: MotivoPrincipal | "";
+  motivoPrincipalOtro: string;
 };
 
 const hoy = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
@@ -82,7 +87,9 @@ function formularioDesde(historia: DatosPagina["historia"]): Formulario {
     fechaConsentimiento: historia?.fechaConsentimiento?.slice(0, 10) ?? "",
     fechaCierre: historia?.fechaCierre?.slice(0, 10) ?? "",
     motivoCierre: historia?.motivoCierre ?? "",
+    motivoCierreOtro: historia?.motivoCierreOtro ?? "",
     motivoPrincipal: historia?.motivoPrincipal ?? "",
+    motivoPrincipalOtro: historia?.motivoPrincipalOtro ?? "",
   };
 }
 
@@ -133,7 +140,7 @@ export default function HistoriaClinicaPage({ params }: { params: Promise<{ id: 
     setCambios(true);
     setMensaje(null);
   };
-  const agregarDictado = (campo: CampoTextoHistoria) => (texto: string) => {
+  const agregarDictado = (campo: CampoTextoHistoria | "motivoPrincipalOtro" | "motivoCierreOtro") => (texto: string) => {
     setForm((f) => {
       if (!f) return f;
       const actual = f[campo];
@@ -294,6 +301,20 @@ export default function HistoriaClinicaPage({ params }: { params: Promise<{ id: 
               </select>
               <p className="text-xs text-tenue">Se usa para tus estadísticas. El detalle va en el motivo de consulta y la impresión diagnóstica.</p>
             </div>
+            {form.motivoPrincipal === "OTRO" && (
+              <div className="max-w-xl space-y-2">
+                <Label htmlFor="motivoPrincipalOtro" className="text-texto-2">¿Cuál es el motivo?</Label>
+                <Input
+                  id="motivoPrincipalOtro"
+                  value={form.motivoPrincipalOtro}
+                  maxLength={200}
+                  placeholder="Escribilo o dictalo. Ej.: dificultades en la adaptación a una mudanza"
+                  onChange={(e) => cambiar("motivoPrincipalOtro", e.target.value)}
+                  className={estiloCampo}
+                />
+                <DictadoVoz onTexto={agregarDictado("motivoPrincipalOtro")} disabled={guardando} />
+              </div>
+            )}
             {APARTADOS_ADMISION.map(({ campo, titulo, ayuda }) => (
               <div key={campo} className="space-y-2">
                 <Label htmlFor={campo} className="text-texto-2">{titulo}</Label>
@@ -306,6 +327,12 @@ export default function HistoriaClinicaPage({ params }: { params: Promise<{ id: 
                   className={estiloCampo}
                 />
                 <DictadoVoz onTexto={agregarDictado(campo)} disabled={guardando} />
+                {campo === "evaluaciones" && tieneHistoria && (
+                  <p className="text-sm text-tenue">
+                    Cada test con sus resultados por área se carga en el{" "}
+                    <a href="#tests" className="text-dorado hover:underline">apartado 6, Tests aplicados</a>.
+                  </p>
+                )}
               </div>
             ))}
             <div className="rounded-md border border-borde bg-background p-4">
@@ -395,6 +422,20 @@ export default function HistoriaClinicaPage({ params }: { params: Promise<{ id: 
                 </select>
               </div>
             </div>
+            {form.motivoCierre === "OTRO" && (
+              <div className="space-y-2">
+                <Label htmlFor="motivoCierreOtro" className="text-texto-2">¿Cuál es el motivo?</Label>
+                <Input
+                  id="motivoCierreOtro"
+                  value={form.motivoCierreOtro}
+                  maxLength={200}
+                  placeholder="Escribilo o dictalo. Ej.: se mudó de provincia"
+                  onChange={(e) => cambiar("motivoCierreOtro", e.target.value)}
+                  className={estiloCampo}
+                />
+                <DictadoVoz onTexto={agregarDictado("motivoCierreOtro")} disabled={guardando} />
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="epicrisis" className="text-texto-2">Epicrisis</Label>
               <Textarea
@@ -429,10 +470,11 @@ export default function HistoriaClinicaPage({ params }: { params: Promise<{ id: 
           </div>
         </form>
 
-        {/* Fuera del formulario: cada derivación se guarda sola, con sus propios botones */}
+        {/* Fuera del formulario: cada derivación y cada test se guardan solos, con sus propios botones */}
         {tieneHistoria && (
-          <div className="mt-6">
+          <div className="mt-6 space-y-6">
             <SeccionDerivaciones pacienteId={id} numero={5} />
+            <SeccionTests pacienteId={id} numero={6} />
           </div>
         )}
       </main>

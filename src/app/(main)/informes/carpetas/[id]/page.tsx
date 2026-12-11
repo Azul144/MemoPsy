@@ -3,6 +3,7 @@
 //  - Turnos: los programados y los anteriores, separados por franja (mañana / tarde-noche).
 //  - Seguimientos: los informes de seguimiento, filtrables de una fecha a otra.
 //  - Notas clínicas: la nota de cada sesión.
+//  - Tests: los tests que le tomó el psicólogo, con sus resultados (los carga él; MemoPsy no calcula).
 //  - Historia clínica: el total, todo junto en orden de fecha hasta el último turno, seguimiento y nota.
 "use client";
 
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import EncabezadoPagina from "@/components/sistema/EncabezadoPagina";
 import EditorPacto from "@/components/sesiones/EditorPacto";
+import SeccionTests from "@/components/tests/SeccionTests";
 import { useSession } from "next-auth/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -228,6 +230,7 @@ export default function CarpetaPacientePage({ params }: { params: Promise<{ id: 
             <TabsTrigger value="turnos" className="shrink-0 px-3 sm:px-5">Turnos</TabsTrigger>
             <TabsTrigger value="seguimientos" className="shrink-0 px-3 sm:px-5">Seguimientos</TabsTrigger>
             <TabsTrigger value="notas" className="shrink-0 px-3 sm:px-5">Notas clínicas</TabsTrigger>
+            <TabsTrigger value="tests" className="shrink-0 px-3 sm:px-5">Tests</TabsTrigger>
             <TabsTrigger value="historia" className="shrink-0 px-3 sm:px-5">Historia clínica</TabsTrigger>
           </TabsList>
 
@@ -317,6 +320,10 @@ export default function CarpetaPacientePage({ params }: { params: Promise<{ id: 
                 </ul>
               )}
             </section>
+          </TabsContent>
+
+          <TabsContent value="tests">
+            <SeccionTests pacienteId={paciente.id} />
           </TabsContent>
 
           <TabsContent value="historia" className="space-y-4">

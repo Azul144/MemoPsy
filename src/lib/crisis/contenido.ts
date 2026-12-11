@@ -24,3 +24,5 @@ export const LINEAS_EMERGENCIA: LineaAyuda[] = [
 
 // Contacto de confianza: qué es del paciente la persona a la que se le avisa (se muestra en Mi cuenta)
 export const VINCULOS = ["Madre", "Padre", "Hermano/a", "Pareja", "Hijo/a", "Amigo/a", "Otro familiar", "Otro"] as const
+// Con estos dos el paciente escribe cuál (tía, vecina, padrino...) y se guarda lo que escribió
+export const VINCULOS_A_ESCRIBIR: readonly string[] = ["Otro familiar", "Otro"]

@@ -1,7 +1,7 @@
 // src/lib/pdf/historia-clinica-pdf.ts
 // Arma en memoria el PDF de la historia clínica completa (Ley 26.529, art. 12: cronológica,
 // foliada y completa): identificación, admisión, evolución sesión por sesión (turno, nota clínica
-// e informe de seguimiento de cada día, del primero al último), cierre y derivaciones. No se guarda en el servidor: la ruta lo genera cuando el psicólogo lo pide.
+// e informe de seguimiento de cada día, del primero al último), cierre, derivaciones y tests aplicados. No se guarda en el servidor: la ruta lo genera cuando el psicólogo lo pide.
 // Es la copia que se le entrega al paciente cuando la pide (Ley 26.529, art. 14; Ley 26.657, art. 7, inc. g).
 import { readFile } from "fs/promises";
 import path from "path";
@@ -25,6 +25,7 @@ import type { HistoriaCompleta } from "@/lib/historia-clinica/datos";
 import type { CarpetaPaciente } from "@/lib/carpetas/datos";
 import { armarRecorrido, diaLargo, horaDelConsultorio } from "@/lib/carpetas/sesiones";
 import { NOMBRE_ESTADO, type Derivacion } from "@/lib/derivaciones/constantes";
+import { valorConUnidad, type TestAplicado } from "@/lib/tests/catalogo";
 
 const RESPUESTA_ACTIVIDAD: Record<string, string> = { HECHA: "la hizo", NO_PUDE: "no pudo hacerla" };
 
@@ -34,11 +35,13 @@ const fechaDia = (fecha: string | null | undefined) => (fecha ? fecha.slice(0, 1
 // carpeta: turnos y seguimientos del paciente, para armar la evolución sesión por sesión.
 // Sin ella, la evolución lista solo las notas clínicas.
 // derivaciones: las que hizo el psicólogo a este paciente (apartado 5, como en la pantalla).
+// tests: los tests que le tomó, con los resultados que cargó él (apartado 6).
 export async function generarPdfHistoriaClinica(
   datos: HistoriaCompleta,
   generadoPor: string,
   carpeta?: Pick<CarpetaPaciente, "turnos" | "seguimientos"> | null,
   derivaciones: Derivacion[] = [],
+  tests: TestAplicado[] = [],
 ): Promise<Uint8Array> {
   const historia = datos.historia;
   if (!historia) throw new Error("El paciente no tiene historia clínica");
@@ -205,7 +208,12 @@ export async function generarPdfHistoriaClinica(
   if (historia.fechaCierre) {
     ficha([
       ["Fecha de cierre", fechaDia(historia.fechaCierre)],
-      ["Motivo", historia.motivoCierre ? NOMBRE_MOTIVO_CIERRE[historia.motivoCierre] : "-"],
+      [
+        "Motivo",
+        historia.motivoCierre === "OTRO" && historia.motivoCierreOtro
+          ? `Otro: ${historia.motivoCierreOtro}`
+          : historia.motivoCierre ? NOMBRE_MOTIVO_CIERRE[historia.motivoCierre] : "-",
+      ],
     ]);
     subtitulo("Epicrisis");
     parrafo(historia.epicrisis?.trim() || "Sin datos registrados.");
@@ -243,6 +251,27 @@ export async function generarPdfHistoriaClinica(
     }
     if (d.adjuntos.length > 0) {
       parrafo(`Archivos adjuntos: ${d.adjuntos.map((a) => a.nombre).join(", ")}`, MARGEN, 9.5, normal, GRIS);
+    }
+    y -= 6;
+  });
+
+  // ---- 6. Tests aplicados ----
+  // Los resultados son los que cargó el profesional; MemoPsy no corrige ni calcula. Del más viejo al más nuevo.
+  seccion("6. Tests aplicados");
+  if (tests.length === 0) {
+    parrafo("Sin tests registrados.", MARGEN, 10.5, normal, GRIS);
+  }
+  const testsEnOrden = [...tests].sort((a, b) => a.fecha.localeCompare(b.fecha) || Number(a.id) - Number(b.id));
+  testsEnOrden.forEach((t) => {
+    // El nombre de un test «Otro» puede ser largo: va como párrafo, que corta en renglones
+    y -= 4;
+    asegurarEspacio(34);
+    parrafo(`${t.nombre} · ${fechaDia(t.fecha)}`, MARGEN, 10.5, negrita, VERDE);
+    if (t.evalua?.trim()) parrafo(`Qué evalúa: ${t.evalua}`, MARGEN, 9.5, normal, GRIS);
+    for (const r of t.resultados) parrafo(`${r.area}: ${valorConUnidad(r)}`, MARGEN + 12, 10);
+    if (t.interpretacion?.trim()) {
+      parrafo("Interpretación", MARGEN, 10, negrita);
+      parrafo(t.interpretacion);
     }
     y -= 6;
   });

@@ -197,6 +197,10 @@ export const REGLAS_API: Regla[] = [
   { ruta: "/api/derivaciones/[id]/adjuntos", metodos: ["POST"], permisos: HISTORIA_CLINICA },
   { ruta: "/api/derivaciones/[id]/adjuntos/[id]", metodos: ["GET", "DELETE"], permisos: HISTORIA_CLINICA },
 
+  // Tests aplicados al paciente: solo el psicólogo tratante (la ruta valida que lo atienda)
+  { ruta: "/api/tests", metodos: ["GET", "POST"], permisos: HISTORIA_CLINICA },
+  { ruta: "/api/tests/[id]", metodos: ["PUT", "DELETE"], permisos: HISTORIA_CLINICA },
+
   // Estadísticas del psicólogo en su inicio (la ruta valida que sea psicólogo y devuelve solo las suyas)
   { ruta: "/api/estadisticas", metodos: ["GET"], permisos: "cualquiera" },
 

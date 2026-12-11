@@ -7,14 +7,17 @@ import { z } from "zod";
 import { authConfig } from "@/lib/auth/auth-config";
 import { conAuditoria } from "@/lib/auditoria/con-auditoria";
 import { borrarContacto, celularLegible, contactoDelPaciente, guardarContacto, VINCULOS } from "@/lib/crisis/contacto-confianza";
+import { VINCULOS_A_ESCRIBIR } from "@/lib/crisis/contenido";
 import { AYUDA_CELULAR, normalizarCelular } from "@/lib/telefono";
 
 const datosSchema = z.object({
   nombre: z.string().trim().min(1, "Escribí el nombre de tu contacto de confianza.").max(100),
   vinculo: z.enum(VINCULOS, { message: "Elegí qué vínculo tenés con tu contacto de confianza." }),
+  // Si eligió «Otro familiar» u «Otro»: cuál, escrito por el paciente (se guarda eso)
+  vinculoOtro: z.string().trim().max(50).optional().default(""),
   telefono: z.string(),
   acepta: z.literal(true, { message: "Confirmá que la persona sabe y aceptó recibir el aviso." }),
-});
+}).refine((d) => !VINCULOS_A_ESCRIBIR.includes(d.vinculo) || d.vinculoOtro, { message: "Escribí qué es de vos tu contacto de confianza." });
 
 async function pacienteDeLaSesion() {
   const session = await getServerSession(authConfig);
@@ -46,7 +49,12 @@ async function manejarPUT(request: NextRequest) {
   if (!celular) return NextResponse.json({ error: `Revisá el celular de tu contacto. ${AYUDA_CELULAR}` }, { status: 400 });
 
   try {
-    await guardarContacto(pacienteId, { nombre: validacion.data.nombre, vinculo: validacion.data.vinculo, telefono: celular });
+    const { vinculo, vinculoOtro } = validacion.data;
+    await guardarContacto(pacienteId, {
+      nombre: validacion.data.nombre,
+      vinculo: VINCULOS_A_ESCRIBIR.includes(vinculo) ? vinculoOtro : vinculo,
+      telefono: celular,
+    });
     return NextResponse.json({ ok: true, telefono: celularLegible(celular) });
   } catch (e) {
     console.error("Error en PUT /api/usuarios/me/contacto-confianza:", (e as Error)?.name);

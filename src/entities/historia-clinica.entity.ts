@@ -40,6 +40,8 @@ export class HistoriaClinicaEntity extends BaseEntity {
   // Código de la lista MOTIVOS_PRINCIPALES (sin cifrar: no tiene detalle clínico y se usa para la estadística)
   @Column({ name: "motivo_principal", type: "varchar", length: 20, nullable: true })
   motivoPrincipal: MotivoPrincipal | null;
+  // Si el motivo principal es OTRO: cuál, escrito o dictado por el psicólogo
+  @Column(texto("motivo_principal_otro")) motivoPrincipalOtro: string | null;
   @Column(texto("historia_problema")) historiaProblema: string | null;
   @Column(texto("antecedentes_personales")) antecedentesPersonales: string | null;
   @Column(texto("antecedentes_familiares")) antecedentesFamiliares: string | null;
@@ -59,6 +61,8 @@ export class HistoriaClinicaEntity extends BaseEntity {
 
   @Column({ name: "motivo_cierre", type: "varchar", length: 20, nullable: true })
   motivoCierre: MotivoCierre | null;
+  // Si el motivo de cierre es OTRO: cuál
+  @Column(texto("motivo_cierre_otro")) motivoCierreOtro: string | null;
 
   @Column(texto("epicrisis")) epicrisis: string | null;
 

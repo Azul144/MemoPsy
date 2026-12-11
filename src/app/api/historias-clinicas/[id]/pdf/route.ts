@@ -10,6 +10,7 @@ import { cargarHistoria } from "@/lib/historia-clinica/datos";
 import { generarPdfHistoriaClinica } from "@/lib/pdf/historia-clinica-pdf";
 import { cargarCarpeta } from "@/lib/carpetas/datos";
 import { derivacionesDelPaciente } from "@/lib/derivaciones/datos";
+import { testsDelPaciente } from "@/lib/tests/datos";
 
 async function manejarGET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -33,11 +34,14 @@ async function manejarGET(_request: NextRequest, { params }: { params: Promise<{
     const carpeta = await cargarCarpeta(ds, id, String(session.user.psicologoId));
     // Apartado 5: derivaciones que hizo este psicólogo a este paciente
     const derivaciones = await derivacionesDelPaciente(ds, id, String(session.user.psicologoId));
+    // Apartado 6: tests aplicados, con los resultados que cargó el psicólogo
+    const tests = await testsDelPaciente(ds, id, String(session.user.psicologoId));
     const bytes = await generarPdfHistoriaClinica(
       datos,
       session.user.persona?.nombreCompleto || session.user.email || "MemoPsy",
       carpeta,
       derivaciones,
+      tests,
     );
     const archivo = `historia-clinica-${datos.paciente.apellido}-${datos.paciente.nombre}`
       .normalize("NFD")
