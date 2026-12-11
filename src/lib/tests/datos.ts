@@ -1,6 +1,6 @@
 // src/lib/tests/datos.ts
-// Tests aplicados al paciente: los carga el psicólogo tratante (test, fecha, resultados por área e
-// interpretación). MemoPsy no corrige ni calcula nada. Nombre, «qué evalúa», resultados e interpretación
+// Tests aplicados al paciente: los carga el psicólogo tratante en la nota clínica de la sesión en que los
+// tomó (test, resultados por área e interpretación; la fecha es la de la nota). MemoPsy no corrige ni calcula nada. Nombre, «qué evalúa», resultados e interpretación
 // van cifrados en la base, como la historia clínica.
 import type { DataSource } from "typeorm";
 import { columnaCifrada } from "@/lib/auth/columna-cifrada";
@@ -43,6 +43,8 @@ function aTest(f: any): TestAplicado {
     fecha: dia(f.fecha),
     resultados: leerResultados(f.resultados),
     interpretacion: leer(f.interpretacion),
+    informeId: f.id_informe ? String(f.id_informe) : null,
+    informeTitulo: f.informe_titulo ?? null,
     fechaCreacion: new Date(f.fecha_creacion).toISOString(),
   };
 }
@@ -50,16 +52,43 @@ function aTest(f: any): TestAplicado {
 // Tests que este psicólogo le tomó a este paciente, del más nuevo al más viejo
 export async function testsDelPaciente(ds: DataSource, pacienteId: string, psicologoId: string): Promise<TestAplicado[]> {
   const filas = await ds.query(
-    "SELECT * FROM test_aplicado WHERE id_paciente = ? AND id_psicologo = ? ORDER BY fecha DESC, id_test_aplicado DESC",
+    `SELECT t.*, i.titulo AS informe_titulo FROM test_aplicado t LEFT JOIN informe i ON i.id_informe = t.id_informe
+      WHERE t.id_paciente = ? AND t.id_psicologo = ? ORDER BY t.fecha DESC, t.id_test_aplicado DESC`,
     [pacienteId, psicologoId],
   );
   return filas.map(aTest);
 }
 
+// Tests cargados en una nota clínica (la nota tiene que ser de este psicólogo)
+export async function testsDeLaNota(ds: DataSource, informeId: string, psicologoId: string): Promise<TestAplicado[]> {
+  const filas = await ds.query(
+    `SELECT t.*, i.titulo AS informe_titulo FROM test_aplicado t JOIN informe i ON i.id_informe = t.id_informe
+      WHERE t.id_informe = ? AND i.id_psicologo = ? AND t.id_psicologo = ? ORDER BY t.id_test_aplicado`,
+    [informeId, psicologoId, psicologoId],
+  );
+  return filas.map(aTest);
+}
+
+// La nota de este psicólogo, con este paciente asociado: devuelve el día de la nota (AAAA-MM-DD), que es la
+// fecha del test. null si no existe, no es suya o el paciente no está en la nota.
+export async function diaDeLaNota(ds: DataSource, informeId: string, psicologoId: string, pacienteId: string): Promise<string | null> {
+  if (!/^\d+$/.test(informeId)) return null;
+  const [fila] = await ds.query(
+    `SELECT i.fecha_creacion FROM informe i JOIN paciente_tiene_informe pti ON pti.id_informe = i.id_informe
+      WHERE i.id_informe = ? AND i.id_psicologo = ? AND pti.id_paciente = ?`,
+    [informeId, psicologoId, pacienteId],
+  );
+  return fila ? dia(fila.fecha_creacion) : null;
+}
+
 // null = no existe o no es de este psicólogo (se responde igual, para no revelar nada)
 export async function testDelPsicologo(ds: DataSource, id: string, psicologoId: string): Promise<TestAplicado | null> {
   if (!/^\d+$/.test(id)) return null;
-  const [fila] = await ds.query("SELECT * FROM test_aplicado WHERE id_test_aplicado = ? AND id_psicologo = ?", [id, psicologoId]);
+  const [fila] = await ds.query(
+    `SELECT t.*, i.titulo AS informe_titulo FROM test_aplicado t LEFT JOIN informe i ON i.id_informe = t.id_informe
+      WHERE t.id_test_aplicado = ? AND t.id_psicologo = ?`,
+    [id, psicologoId],
+  );
   return fila ? aTest(fila) : null;
 }
 
@@ -84,11 +113,11 @@ const valores = (d: DatosTest) => {
   ];
 };
 
-export async function crearTest(ds: DataSource, pacienteId: string, psicologoId: string, d: DatosTest): Promise<string> {
+export async function crearTest(ds: DataSource, pacienteId: string, psicologoId: string, informeId: string, d: DatosTest): Promise<string> {
   const r = await ds.query(
-    `INSERT INTO test_aplicado (id_paciente, id_psicologo, codigo, nombre, evalua, fecha, resultados, interpretacion)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [pacienteId, psicologoId, ...valores(d)],
+    `INSERT INTO test_aplicado (id_paciente, id_psicologo, id_informe, codigo, nombre, evalua, fecha, resultados, interpretacion)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [pacienteId, psicologoId, informeId, ...valores(d)],
   );
   return String(r.insertId);
 }

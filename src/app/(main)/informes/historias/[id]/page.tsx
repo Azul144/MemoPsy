@@ -329,8 +329,8 @@ export default function HistoriaClinicaPage({ params }: { params: Promise<{ id: 
                 <DictadoVoz onTexto={agregarDictado(campo)} disabled={guardando} />
                 {campo === "evaluaciones" && tieneHistoria && (
                   <p className="text-sm text-tenue">
-                    Cada test con sus resultados por área se carga en el{" "}
-                    <a href="#tests" className="text-dorado hover:underline">apartado 6, Tests aplicados</a>.
+                    Los tests con sus resultados por área se cargan en la nota de la sesión en que los tomaste y se ven en el{" "}
+                    <a href="#tests" className="text-dorado hover:underline">apartado 6</a>.
                   </p>
                 )}
               </div>
@@ -450,27 +450,23 @@ export default function HistoriaClinicaPage({ params }: { params: Promise<{ id: 
             </div>
           </Seccion>
 
-          {/* Barra de guardado flotante: queda a mano mientras se completa cualquier apartado
-              y, al llegar al final del formulario, se apoya debajo del Cierre (sin caja vacía) */}
-          <div className="pointer-events-none sticky bottom-4 z-20 flex justify-end">
-            <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-3 rounded-full border border-borde bg-card/95 py-2 pl-5 pr-2 shadow-lg backdrop-blur">
-              {mensaje && (
-                <p className={`flex items-center gap-2 text-sm ${mensaje.tipo === "ok" ? "text-exito" : "text-aviso"}`}>
-                  {mensaje.tipo === "ok" ? <CheckCircle2 className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
-                  {mensaje.texto}
-                </p>
-              )}
-              {!mensaje && cambios && <p className="text-sm text-tenue">Hay cambios sin guardar.</p>}
-              {!mensaje && !cambios && tieneHistoria && <p className="text-sm text-tenue">Todo guardado.</p>}
-              <Button type="submit" disabled={guardando} className="rounded-full bg-primary text-primary-foreground hover:bg-opacity-80">
-                {guardando ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-                {tieneHistoria ? "Guardar cambios" : "Abrir historia clínica"}
-              </Button>
-            </div>
+          {/* Guardar: al final de los apartados del formulario, como en el resto del sistema */}
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            {mensaje && (
+              <p className={`flex items-center gap-2 text-sm ${mensaje.tipo === "ok" ? "text-exito" : "text-aviso"}`}>
+                {mensaje.tipo === "ok" ? <CheckCircle2 className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
+                {mensaje.texto}
+              </p>
+            )}
+            {!mensaje && cambios && <p className="text-sm text-tenue">Hay cambios sin guardar.</p>}
+            <Button type="submit" disabled={guardando} className="bg-primary text-primary-foreground hover:bg-opacity-80">
+              {guardando ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+              {tieneHistoria ? "Guardar cambios" : "Abrir historia clínica"}
+            </Button>
           </div>
         </form>
 
-        {/* Fuera del formulario: cada derivación y cada test se guardan solos, con sus propios botones */}
+        {/* Fuera del formulario: cada derivación se guarda sola; los tests se cargan en la nota de la sesión */}
         {tieneHistoria && (
           <div className="mt-6 space-y-6">
             <SeccionDerivaciones pacienteId={id} numero={5} />

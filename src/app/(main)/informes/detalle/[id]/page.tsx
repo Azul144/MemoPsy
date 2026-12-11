@@ -14,6 +14,7 @@ import { FileText as PageIcon, User, Users, CalendarDays, Lock, Unlock, Loader2,
 import { avisoError } from "@/lib/avisos";
 import SeccionSeguimiento from "@/components/informes/SeccionSeguimiento";
 import { GaleriaImagenes } from "@/components/informes/ImagenesNota";
+import { TestsDeNota } from "@/components/tests/SeccionTests";
 
 // Interfaces
 interface PsicologoDetalle {
@@ -210,6 +211,11 @@ export default function DetalleInformePage() {
               </div>
 
               <GaleriaImagenes informeId={informe.id} titulo="Imágenes" mostrarPrivacidad={canEdit} />
+
+              {/* Tests tomados en esta sesión: solo el psicólogo autor (se suman si la nota es de un paciente) */}
+              {!!session?.user?.psicologoId && String(informe.psicologo?.id) === String(session.user.psicologoId) && (
+                <TestsDeNota informeId={informe.id} pacienteId={informe.pacientes.length === 1 ? String(informe.pacientes[0].id) : null} />
+              )}
 
               {informe.etiquetas && informe.etiquetas.trim() && (
                 <div>

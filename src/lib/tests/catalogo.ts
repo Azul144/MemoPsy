@@ -130,6 +130,9 @@ export interface TestAplicado {
   fecha: string; // AAAA-MM-DD, el día en que se tomó
   resultados: ResultadoTest[];
   interpretacion: string | null;
+  // La nota clínica de la sesión en que se cargó (null en los tests cargados antes de vincularlos a la nota)
+  informeId: string | null;
+  informeTitulo: string | null;
   fechaCreacion: string;
 }
 

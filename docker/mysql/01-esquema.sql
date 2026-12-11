@@ -377,6 +377,7 @@ CREATE TABLE `test_aplicado` (
   `id_test_aplicado` int NOT NULL AUTO_INCREMENT,
   `id_paciente` int NOT NULL,
   `id_psicologo` int NOT NULL,
+  `id_informe` int DEFAULT NULL,
   `codigo` varchar(30) NOT NULL,
   `nombre` text,
   `evalua` text,
@@ -388,6 +389,8 @@ CREATE TABLE `test_aplicado` (
   PRIMARY KEY (`id_test_aplicado`),
   KEY `idx_test_aplicado_paciente` (`id_paciente`,`id_psicologo`,`fecha`),
   KEY `fk_test_aplicado_psicologo` (`id_psicologo`),
+  KEY `idx_test_aplicado_informe` (`id_informe`),
+  CONSTRAINT `fk_test_aplicado_informe` FOREIGN KEY (`id_informe`) REFERENCES `informe` (`id_informe`) ON DELETE SET NULL,
   CONSTRAINT `fk_test_aplicado_paciente` FOREIGN KEY (`id_paciente`) REFERENCES `paciente` (`id_paciente`) ON DELETE CASCADE,
   CONSTRAINT `fk_test_aplicado_psicologo` FOREIGN KEY (`id_psicologo`) REFERENCES `psicologo` (`id_psicologo`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

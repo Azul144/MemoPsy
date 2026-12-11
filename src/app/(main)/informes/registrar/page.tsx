@@ -21,6 +21,7 @@ import { ImagenesPendientes, subirImagen, type ImagenPendiente } from "@/compone
 import { avisoError } from "@/lib/avisos";
 import MotivosConsulta from "@/components/informes/MotivosConsulta";
 import DialogoPacienteNuevo from "@/components/pacientes/DialogoPacienteNuevo";
+import { TestsPendientes, guardarTestsDeLaNota, type TestPendiente } from "@/components/tests/SeccionTests";
 import { etiquetasConMotivos, tituloDeMotivos } from "@/lib/informes/motivos-consulta";
 
 // Interfaces
@@ -64,6 +65,8 @@ export default function RegistrarInformePage() {
   const [isPacienteSearchLoading, setIsPacienteSearchLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [imagenes, setImagenes] = useState<ImagenPendiente[]>([]);
+  // Tests que se tomaron en esta sesión: se guardan junto con la nota (solo si la nota es de un paciente)
+  const [tests, setTests] = useState<TestPendiente[]>([]);
   const [formErrors, setFormErrors] = useState<FormErrors>({});
   const [isPacientePopoverOpen, setIsPacientePopoverOpen] = useState(false);
   // Paciente que todavía no está en el sistema: se registra sin salir de la nota
@@ -247,8 +250,16 @@ export default function RegistrarInformePage() {
           const r = await subirImagen(String(nota.id), imagen);
           if (r.error) fallidas++;
         }
+        const testsFallidos = selectedPacientes.length === 1 && tests.length > 0
+          ? await guardarTestsDeLaNota(String(nota.id), String(selectedPacientes[0].id), tests)
+          : 0;
         if (fallidas > 0) {
           avisoError(`La nota se guardó, pero ${fallidas === 1 ? 'una imagen no se pudo subir' : `${fallidas} imágenes no se pudieron subir`}. Podés agregarlas desde «Editar nota».`);
+        }
+        if (testsFallidos > 0) {
+          avisoError(`La nota se guardó, pero ${testsFallidos === 1 ? 'un test no se pudo guardar' : `${testsFallidos} tests no se pudieron guardar`}. Podés cargarlos desde el detalle de la nota.`);
+        }
+        if (fallidas > 0 || testsFallidos > 0) {
           router.push(`/informes/detalle/${nota.id}`);
           return;
         }
@@ -471,6 +482,23 @@ export default function RegistrarInformePage() {
                     handleSelectPaciente(paciente);
                   }}
                 />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-texto-2">Tests aplicados en esta sesión (opcional)</Label>
+                {selectedPacientes.length === 1 ? (
+                  <>
+                    <TypographySmall className="block text-tenue">Si en esta sesión le tomaste un test, cargá el resultado de cada área. Queda con la fecha de la nota y lo ves también en la historia clínica.</TypographySmall>
+                    <TestsPendientes value={tests} onChange={setTests} disabled={isSubmitting} />
+                  </>
+                ) : (
+                  <TypographySmall className="block text-tenue">
+                    {selectedPacientes.length === 0
+                      ? 'Elegí el paciente más arriba para poder cargarle un test.'
+                      : 'Los tests se cargan en notas de un solo paciente.'}
+                    {tests.length > 0 && ' Lo que ya armaste no se pierde: vuelve a aparecer cuando la nota quede con un solo paciente.'}
+                  </TypographySmall>
+                )}
               </div>
 
             </CardContent>

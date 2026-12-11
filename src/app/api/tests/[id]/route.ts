@@ -1,5 +1,5 @@
 // src/app/api/tests/[id]/route.ts
-// PUT: el psicólogo que cargó el test lo corrige. DELETE: lo borra (por ejemplo, si lo cargó en el paciente equivocado).
+// PUT: el psicólogo que cargó el test lo corrige (la fecha no cambia: es la de la nota). DELETE: lo borra (por ejemplo, si lo cargó en el paciente equivocado).
 import { type NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authConfig } from "@/lib/auth/auth-config";
@@ -34,7 +34,7 @@ async function manejarPUT(request: NextRequest, { params }: Contexto) {
     return NextResponse.json({ error: validacion.error.issues[0]?.message ?? "Datos inválidos" }, { status: 400 });
   }
   try {
-    await actualizarTest(acceso.ds, id, datosDelTest(validacion.data));
+    await actualizarTest(acceso.ds, id, datosDelTest(validacion.data, acceso.test.fecha));
     return NextResponse.json({ test: await testDelPsicologo(acceso.ds, id, acceso.psicologoId) });
   } catch (error) {
     console.error("Error en PUT /api/tests/[id]:", (error as Error)?.name);

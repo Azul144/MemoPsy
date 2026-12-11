@@ -1,13 +1,17 @@
 // src/components/tests/SeccionTests.tsx
-// Tests aplicados al paciente. El psicólogo elige el test de la lista (con el nombre completo y qué evalúa)
-// o «Otro», que escribe o dicta; carga la fecha, el resultado de cada área (%, puntos, percentil...) y su
-// interpretación. MemoPsy no corrige ni calcula nada. Si el mismo test se tomó antes, muestra el valor anterior
-// de cada área para ver cómo cambió. Lo ve solo el psicólogo tratante.
-// Se usa en la carpeta del paciente (pestaña «Tests») y en la historia clínica (apartado 6).
+// Tests aplicados al paciente. Se cargan en la nota clínica de la sesión en que se tomaron: el psicólogo elige
+// el test de la lista (con el nombre completo y qué evalúa) o «Otro», que escribe o dicta, y pone el resultado
+// de cada área (%, puntos, percentil...) y su interpretación. La fecha del test es la de la nota.
+// MemoPsy no corrige ni calcula nada. Lo ve solo el psicólogo tratante.
+//  - TestsPendientes: en «Registrar nota», los tests que se guardan junto con la nota.
+//  - TestsDeNota: en el detalle de la nota, para corregir, borrar o sumar tests.
+//  - SeccionTests (por defecto): solo lectura, en la historia clínica (apartado 6) y en la carpeta del paciente.
+//    Si el mismo test se tomó antes, muestra el valor anterior de cada área para ver cómo cambió.
 "use client";
 
-import { type FormEvent, useEffect, useMemo, useState } from "react";
-import { ClipboardList, Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
+import Link from "next/link";
+import { type Dispatch, type SetStateAction, useEffect, useMemo, useState } from "react";
+import { ClipboardList, FileText, Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import DictadoVoz from "@/components/sistema/DictadoVoz";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,46 +32,187 @@ import {
 } from "@/lib/tests/catalogo";
 
 const estiloCampo = "bg-background text-foreground border-borde-fuerte focus:border-dorado";
-const hoy = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
 const fechaDia = (f: string) => f.slice(0, 10).split("-").reverse().join("/");
 const sumarDictado = (actual: string, texto: string) => (actual ? `${actual}${/\s$/.test(actual) ? "" : " "}${texto}` : texto);
 
 // El mismo test: mismo código y, si es «Otro», mismo nombre
-const mismoTest = (a: TestAplicado, b: TestAplicado) =>
+const mismoTest = (a: Pick<TestAplicado, "codigo" | "nombre">, b: Pick<TestAplicado, "codigo" | "nombre">) =>
   a.codigo === b.codigo && (a.codigo !== CODIGO_OTRO || a.nombre.trim().toLowerCase() === b.nombre.trim().toLowerCase());
 
-interface Formulario {
+export interface DatosFormularioTest {
   codigo: string;
   nombre: string;
   evalua: string;
-  fecha: string;
   resultados: ResultadoTest[];
   interpretacion: string;
 }
 
-const VACIO: Formulario = { codigo: "", nombre: "", evalua: "", fecha: "", resultados: [], interpretacion: "" };
+const VACIO: DatosFormularioTest = { codigo: "", nombre: "", evalua: "", resultados: [], interpretacion: "" };
 
 const areasDe = (codigo: string): ResultadoTest[] => {
   const t = testDelCatalogo(codigo);
   return (t?.areas ?? []).map((area) => ({ area, valor: "", unidad: t!.unidad }));
 };
 
-const formularioDe = (t: TestAplicado): Formulario => ({
+const formularioDe = (t: TestAplicado): DatosFormularioTest => ({
   codigo: t.codigo,
   nombre: t.codigo === CODIGO_OTRO ? t.nombre : "",
   evalua: t.codigo === CODIGO_OTRO ? t.evalua ?? "" : "",
-  fecha: t.fecha,
   resultados: t.resultados.length ? t.resultados : areasDe(t.codigo),
   interpretacion: t.interpretacion ?? "",
 });
 
+const completo = (f: DatosFormularioTest) => !!f.codigo && (f.codigo !== CODIGO_OTRO || !!f.nombre.trim());
+
+// Para mostrar un test que todavía no se guardó (en «Registrar nota») con la misma tarjeta
+const comoTest = (f: DatosFormularioTest, id: string): TestAplicado => {
+  const delCatalogo = f.codigo !== CODIGO_OTRO ? testDelCatalogo(f.codigo) : null;
+  return {
+    id,
+    pacienteId: "",
+    codigo: f.codigo,
+    nombre: delCatalogo ? nombreCompleto(delCatalogo) : f.nombre.trim() || "Otro test",
+    evalua: delCatalogo ? delCatalogo.evalua : f.evalua.trim() || null,
+    fecha: "",
+    resultados: f.resultados.filter((r) => r.valor.trim()),
+    interpretacion: f.interpretacion.trim() || null,
+    informeId: null,
+    informeTitulo: null,
+    fechaCreacion: "",
+  };
+};
+
+// ---------------------------------------------------------------------------------------------------------
+// Historia clínica y carpeta: solo lectura
+// ---------------------------------------------------------------------------------------------------------
+
 export default function SeccionTests({ pacienteId, numero }: { pacienteId: string; numero?: number }) {
   const [tests, setTests] = useState<TestAplicado[] | null>(null);
-  // null = nada abierto; "nuevo" = cargando uno; un id = editando ese
+
+  useEffect(() => {
+    fetch(`/api/tests?paciente=${pacienteId}`)
+      .then(async (r) => {
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.error || "No se pudieron cargar los tests.");
+        setTests(d.tests);
+      })
+      .catch((e: Error) => {
+        avisoError(e.message);
+        setTests([]);
+      });
+  }, [pacienteId]);
+
+  return (
+    <section id="tests" className="scroll-mt-24 rounded-2xl border border-borde bg-card p-6">
+      <h2 className="text-xl font-semibold text-dorado">
+        {numero ? `${numero}. ` : ""}Tests aplicados
+      </h2>
+      <p className="mt-1 text-sm text-tenue">
+        Los tests se cargan en la nota clínica de la sesión en que los tomaste; acá los ves todos juntos. Solo los ves vos.
+      </p>
+
+      <div className="mt-5 space-y-4">
+        {tests === null ? (
+          <p className="flex items-center gap-2 text-sm text-tenue">
+            <Loader2 className="h-4 w-4 animate-spin" /> Cargando tests…
+          </p>
+        ) : tests.length === 0 ? (
+          <p className="text-sm text-tenue">
+            Todavía no cargaste ningún test de este paciente. Lo hacés al{" "}
+            <Link href="/informes/registrar" className="text-dorado hover:underline">registrar la nota de la sesión</Link>.
+          </p>
+        ) : (
+          tests.map((t, i) => (
+            <TarjetaTest
+              key={t.id}
+              test={t}
+              // La vez anterior que se tomó el mismo test (la lista viene de la más nueva a la más vieja)
+              anterior={tests.slice(i + 1).find((x) => mismoTest(x, t)) ?? null}
+              conNota
+            />
+          ))
+        )}
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// «Registrar nota»: los tests se arman acá y se guardan junto con la nota
+// ---------------------------------------------------------------------------------------------------------
+
+export interface TestPendiente extends DatosFormularioTest {
+  clave: string;
+}
+
+export function TestsPendientes({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: TestPendiente[];
+  onChange: (tests: TestPendiente[]) => void;
+  disabled?: boolean;
+}) {
+  // null = nada abierto; "nuevo" = armando uno; una clave = corrigiendo ese
+  const [abierto, setAbierto] = useState<string | null>(null);
+
+  const listo = (f: DatosFormularioTest) => {
+    if (abierto === "nuevo") onChange([...value, { ...f, clave: crypto.randomUUID() }]);
+    else onChange(value.map((t) => (t.clave === abierto ? { ...f, clave: t.clave } : t)));
+    setAbierto(null);
+  };
+
+  return (
+    <div className="space-y-3">
+      {value.map((t) =>
+        abierto === t.clave ? (
+          <EditorTest key={t.clave} inicial={t} textoListo="Listo" onCancelar={() => setAbierto(null)} onListo={listo} />
+        ) : (
+          <TarjetaTest
+            key={t.clave}
+            test={comoTest(t, t.clave)}
+            onEditar={disabled ? undefined : () => setAbierto(t.clave)}
+            onBorrar={disabled ? undefined : () => onChange(value.filter((x) => x.clave !== t.clave))}
+          />
+        ),
+      )}
+      {abierto === "nuevo" ? (
+        <EditorTest textoListo="Agregar a la nota" onCancelar={() => setAbierto(null)} onListo={listo} />
+      ) : (
+        <Button type="button" variant="outline" size="sm" disabled={disabled || abierto !== null} onClick={() => setAbierto("nuevo")}>
+          <Plus className="mr-2 h-4 w-4" />
+          {value.length ? "Agregar otro test" : "Agregar un test"}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+// Lo llama «Registrar nota» después de guardar la nota. Devuelve cuántos no se pudieron guardar.
+export async function guardarTestsDeLaNota(informeId: string, pacienteId: string, tests: TestPendiente[]): Promise<number> {
+  let fallidos = 0;
+  for (const t of tests) {
+    const r = await fetch("/api/tests", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ codigo: t.codigo, nombre: t.nombre, evalua: t.evalua, resultados: t.resultados, interpretacion: t.interpretacion, pacienteId, informeId }),
+    }).catch(() => null);
+    if (!r?.ok) fallidos++;
+  }
+  return fallidos;
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Detalle de la nota: corregir, borrar o sumar tests (cada cambio se guarda en el momento)
+// ---------------------------------------------------------------------------------------------------------
+
+export function TestsDeNota({ informeId, pacienteId }: { informeId: string; pacienteId: string | null }) {
+  const [tests, setTests] = useState<TestAplicado[] | null>(null);
   const [abierto, setAbierto] = useState<string | null>(null);
 
   const cargar = () =>
-    fetch(`/api/tests?paciente=${pacienteId}`)
+    fetch(`/api/tests?informe=${informeId}`)
       .then(async (r) => {
         const d = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(d.error || "No se pudieron cargar los tests.");
@@ -81,10 +226,30 @@ export default function SeccionTests({ pacienteId, numero }: { pacienteId: strin
   useEffect(() => {
     cargar();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pacienteId]);
+  }, [informeId]);
+
+  // Sin tests y con varios pacientes en la nota no hay nada que mostrar
+  if (tests !== null && tests.length === 0 && !pacienteId) return null;
+
+  const guardar = async (f: DatosFormularioTest, test?: TestAplicado) => {
+    const r = await fetch(test ? `/api/tests/${test.id}` : "/api/tests", {
+      method: test ? "PUT" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...f, pacienteId, informeId }),
+    }).catch(() => null);
+    const d = await r?.json().catch(() => ({}));
+    if (!r?.ok) {
+      avisoError(d?.error || "No se pudo guardar el test.");
+      return false;
+    }
+    avisoExito(test ? "Cambios guardados." : "Test guardado.");
+    setAbierto(null);
+    cargar();
+    return true;
+  };
 
   const borrar = async (t: TestAplicado) => {
-    if (!confirm(`¿Borrar «${t.nombre}» del ${fechaDia(t.fecha)}? No se puede deshacer.`)) return;
+    if (!confirm(`¿Borrar «${t.nombre}»? No se puede deshacer.`)) return;
     const r = await fetch(`/api/tests/${t.id}`, { method: "DELETE" });
     if (!r.ok) {
       avisoError("No se pudo borrar el test.");
@@ -94,73 +259,97 @@ export default function SeccionTests({ pacienteId, numero }: { pacienteId: strin
     cargar();
   };
 
-  const guardado = () => {
-    setAbierto(null);
-    cargar();
-  };
-
   return (
-    <section id="tests" className="scroll-mt-24 rounded-2xl border border-borde bg-card p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold text-dorado">
-            {numero ? `${numero}. ` : ""}Tests aplicados
-          </h2>
-          <p className="mt-1 text-sm text-tenue">
-            Elegí el test, la fecha y poné el resultado de cada área. MemoPsy no corrige ni calcula: guarda lo que cargás vos. Solo lo ves vos.
-          </p>
-        </div>
-        {abierto !== "nuevo" && (
-          <Button variant="outline" className="border-dorado text-dorado hover:bg-primary hover:text-primary-foreground" onClick={() => setAbierto("nuevo")}>
-            <Plus className="mr-2 h-4 w-4" />
-            Cargar test
-          </Button>
-        )}
-      </div>
-
-      <div className="mt-5 space-y-4">
-        {abierto === "nuevo" && <FormularioTest pacienteId={pacienteId} onCancelar={() => setAbierto(null)} onGuardado={guardado} />}
-        {tests === null ? (
-          <p className="flex items-center gap-2 text-sm text-tenue">
-            <Loader2 className="h-4 w-4 animate-spin" /> Cargando tests…
-          </p>
-        ) : tests.length === 0 ? (
-          abierto !== "nuevo" && <p className="text-sm text-tenue">Todavía no cargaste ningún test de este paciente.</p>
+    <div className="space-y-3">
+      <Label className="text-lg font-medium text-texto-2">Tests de esta sesión</Label>
+      {tests === null ? (
+        <p className="flex items-center gap-2 text-sm text-tenue">
+          <Loader2 className="h-4 w-4 animate-spin" /> Cargando tests…
+        </p>
+      ) : (
+        tests.map((t) =>
+          abierto === t.id ? (
+            <EditorTest key={t.id} inicial={formularioDe(t)} textoListo="Guardar cambios" onCancelar={() => setAbierto(null)} onListo={(f) => guardar(f, t)} />
+          ) : (
+            <TarjetaTest key={t.id} test={t} onEditar={() => setAbierto(t.id)} onBorrar={() => borrar(t)} />
+          ),
+        )
+      )}
+      {pacienteId &&
+        tests !== null &&
+        (abierto === "nuevo" ? (
+          <EditorTest textoListo="Guardar test" onCancelar={() => setAbierto(null)} onListo={(f) => guardar(f)} />
         ) : (
-          tests.map((t) =>
-            abierto === t.id ? (
-              <FormularioTest key={t.id} pacienteId={pacienteId} test={t} onCancelar={() => setAbierto(null)} onGuardado={guardado} />
-            ) : (
-              <TarjetaTest
-                key={t.id}
-                test={t}
-                // La vez anterior que se tomó el mismo test (la lista viene de la más nueva a la más vieja)
-                anterior={tests.slice(tests.indexOf(t) + 1).find((x) => mismoTest(x, t)) ?? null}
-                onEditar={() => setAbierto(t.id)}
-                onBorrar={() => borrar(t)}
-              />
-            ),
-          )
-        )}
-      </div>
-    </section>
+          <Button type="button" variant="outline" size="sm" disabled={abierto !== null} onClick={() => setAbierto("nuevo")}>
+            <Plus className="mr-2 h-4 w-4" />
+            {tests.length ? "Agregar otro test" : "Agregar un test"}
+          </Button>
+        ))}
+    </div>
   );
 }
 
-function FormularioTest({
-  pacienteId,
-  test,
+// ---------------------------------------------------------------------------------------------------------
+// Editor de un test (sin fecha: es la de la nota)
+// ---------------------------------------------------------------------------------------------------------
+
+function EditorTest({
+  inicial,
+  textoListo,
   onCancelar,
-  onGuardado,
+  onListo,
 }: {
-  pacienteId: string;
-  test?: TestAplicado;
+  inicial?: DatosFormularioTest;
+  textoListo: string;
   onCancelar: () => void;
-  onGuardado: () => void;
+  // Puede ser async (guarda en el servidor) o no (lo suma a la nota sin guardar todavía)
+  onListo: (f: DatosFormularioTest) => unknown;
 }) {
-  const [form, setForm] = useState<Formulario>(() => (test ? formularioDe(test) : { ...VACIO, fecha: hoy() }));
+  const [form, setForm] = useState<DatosFormularioTest>(() => inicial ?? VACIO);
   const [guardando, setGuardando] = useState(false);
-  const cambiar = <K extends keyof Formulario>(k: K, v: Formulario[K]) => setForm((f) => ({ ...f, [k]: v }));
+
+  // No es un <form>: en «Registrar nota» va dentro del formulario de la nota
+  const confirmar = async () => {
+    setGuardando(true);
+    try {
+      await onListo(form);
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  return (
+    <div
+      className="space-y-5 rounded-xl border border-dorado/40 bg-background p-5"
+      // Enter en un campo no manda la nota entera (en «Registrar nota» esto va dentro de su formulario)
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && e.target instanceof HTMLInputElement) e.preventDefault();
+      }}
+    >
+      <CamposTest form={form} setForm={setForm} deshabilitado={guardando} />
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="ghost" onClick={onCancelar} disabled={guardando}>
+          Cancelar
+        </Button>
+        <Button type="button" onClick={() => confirmar()} disabled={guardando || !completo(form)} variant="outline" className="border-dorado text-dorado hover:bg-primary hover:text-primary-foreground">
+          {guardando ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+          {textoListo}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function CamposTest({
+  form,
+  setForm,
+  deshabilitado,
+}: {
+  form: DatosFormularioTest;
+  setForm: Dispatch<SetStateAction<DatosFormularioTest>>;
+  deshabilitado: boolean;
+}) {
+  const cambiar = <K extends keyof DatosFormularioTest>(k: K, v: DatosFormularioTest[K]) => setForm((f) => ({ ...f, [k]: v }));
   const delCatalogo = testDelCatalogo(form.codigo);
   const esOtro = form.codigo === CODIGO_OTRO;
 
@@ -178,66 +367,34 @@ function FormularioTest({
     setForm((f) => ({ ...f, resultados: [...f.resultados, { area: "", valor: "", unidad: f.resultados.at(-1)?.unidad ?? delCatalogo?.unidad ?? "%" }] }));
   const quitarArea = (i: number) => setForm((f) => ({ ...f, resultados: f.resultados.filter((_, j) => j !== i) }));
 
-  const guardar = async (e: FormEvent) => {
-    e.preventDefault();
-    setGuardando(true);
-    try {
-      const r = await fetch(test ? `/api/tests/${test.id}` : "/api/tests", {
-        method: test ? "PUT" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, pacienteId }),
-      });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) {
-        avisoError(d.error || "No se pudo guardar el test.");
-        return;
-      }
-      avisoExito(test ? "Cambios guardados." : "Test guardado.");
-      onGuardado();
-    } catch {
-      avisoError("Error de conexión. Probá de nuevo.");
-    } finally {
-      setGuardando(false);
-    }
-  };
-
   return (
-    <form onSubmit={guardar} className="space-y-5 rounded-xl border border-dorado/40 bg-background p-5">
-      <p className="font-medium text-foreground">{test ? "Corregir test" : "Cargar test"}</p>
-
-      <div className="grid gap-4 sm:grid-cols-[1fr_12rem]">
-        <div className="space-y-2">
-          <Label htmlFor="test-codigo" className="text-texto-2">¿Qué test le tomaste?</Label>
-          <select
-            id="test-codigo"
-            value={form.codigo}
-            required
-            onChange={(e) => elegirTest(e.target.value)}
-            className={`h-10 w-full rounded-md border px-3 text-sm ${estiloCampo}`}
-          >
-            <option value="" disabled>Elegí un test…</option>
-            {CATALOGO_TESTS.map((g) => (
-              <optgroup key={g.grupo} label={g.grupo}>
-                {g.tests.map((t) => (
-                  <option key={t.codigo} value={t.codigo}>{nombreCompleto(t)}</option>
-                ))}
-              </optgroup>
-            ))}
-            <optgroup label="¿No está en la lista?">
-              <option value={CODIGO_OTRO}>Otro test (lo escribís o lo dictás)</option>
+    <>
+      <div className="space-y-2">
+        <Label htmlFor="test-codigo" className="text-texto-2">¿Qué test le tomaste?</Label>
+        <select
+          id="test-codigo"
+          value={form.codigo}
+          onChange={(e) => elegirTest(e.target.value)}
+          className={`h-10 w-full rounded-md border px-3 text-sm ${estiloCampo}`}
+        >
+          <option value="" disabled>Elegí un test…</option>
+          {CATALOGO_TESTS.map((g) => (
+            <optgroup key={g.grupo} label={g.grupo}>
+              {g.tests.map((t) => (
+                <option key={t.codigo} value={t.codigo}>{nombreCompleto(t)}</option>
+              ))}
             </optgroup>
-          </select>
-          {delCatalogo && (
-            <p className="text-sm text-suave">
-              <span className="text-tenue">Qué evalúa: </span>
-              {delCatalogo.evalua}
-            </p>
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="test-fecha" className="text-texto-2">Fecha en que lo tomaste</Label>
-          <Input id="test-fecha" type="date" required max={hoy()} value={form.fecha} onChange={(e) => cambiar("fecha", e.target.value)} className={estiloCampo} />
-        </div>
+          ))}
+          <optgroup label="¿No está en la lista?">
+            <option value={CODIGO_OTRO}>Otro test (lo escribís o lo dictás)</option>
+          </optgroup>
+        </select>
+        {delCatalogo && (
+          <p className="text-sm text-suave">
+            <span className="text-tenue">Qué evalúa: </span>
+            {delCatalogo.evalua}
+          </p>
+        )}
       </div>
 
       {esOtro && (
@@ -248,12 +405,11 @@ function FormularioTest({
               id="test-nombre"
               value={form.nombre}
               maxLength={200}
-              required
               placeholder="Ej.: Cuestionario de Esquemas de Young"
               onChange={(e) => cambiar("nombre", e.target.value)}
               className={estiloCampo}
             />
-            <DictadoVoz onTexto={(t) => setForm((f) => ({ ...f, nombre: sumarDictado(f.nombre, t) }))} disabled={guardando} />
+            <DictadoVoz onTexto={(t) => setForm((f) => ({ ...f, nombre: sumarDictado(f.nombre, t) }))} disabled={deshabilitado} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="test-evalua" className="text-texto-2">Qué evalúa (opcional)</Label>
@@ -265,7 +421,7 @@ function FormularioTest({
               onChange={(e) => cambiar("evalua", e.target.value)}
               className={estiloCampo}
             />
-            <DictadoVoz onTexto={(t) => setForm((f) => ({ ...f, evalua: sumarDictado(f.evalua, t) }))} disabled={guardando} />
+            <DictadoVoz onTexto={(t) => setForm((f) => ({ ...f, evalua: sumarDictado(f.evalua, t) }))} disabled={deshabilitado} />
           </div>
         </div>
       )}
@@ -318,7 +474,7 @@ function FormularioTest({
               ))}
             </ul>
           )}
-          <Button type="button" variant="outline" size="sm" onClick={agregarArea}>
+          <Button type="button" variant="ghost" size="sm" onClick={agregarArea} className="text-suave">
             <Plus className="mr-2 h-4 w-4" />
             Agregar área
           </Button>
@@ -336,33 +492,30 @@ function FormularioTest({
             onChange={(e) => cambiar("interpretacion", e.target.value)}
             className={estiloCampo}
           />
-          <DictadoVoz onTexto={(t) => setForm((f) => ({ ...f, interpretacion: sumarDictado(f.interpretacion, t) }))} disabled={guardando} />
+          <DictadoVoz onTexto={(t) => setForm((f) => ({ ...f, interpretacion: sumarDictado(f.interpretacion, t) }))} disabled={deshabilitado} />
         </div>
       )}
-
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" onClick={onCancelar} disabled={guardando}>
-          <X className="mr-2 h-4 w-4" /> Cancelar
-        </Button>
-        <Button type="submit" disabled={guardando || !form.codigo || (esOtro && !form.nombre.trim())} className="bg-primary text-primary-foreground hover:bg-opacity-80">
-          {guardando ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-          {test ? "Guardar cambios" : "Guardar test"}
-        </Button>
-      </div>
-    </form>
+    </>
   );
 }
 
+// ---------------------------------------------------------------------------------------------------------
+// Tarjeta de un test
+// ---------------------------------------------------------------------------------------------------------
+
 function TarjetaTest({
   test: t,
-  anterior,
+  anterior = null,
+  conNota = false,
   onEditar,
   onBorrar,
 }: {
   test: TestAplicado;
-  anterior: TestAplicado | null;
-  onEditar: () => void;
-  onBorrar: () => void;
+  anterior?: TestAplicado | null;
+  // En la historia y la carpeta: fecha y enlace a la nota en que se cargó
+  conNota?: boolean;
+  onEditar?: () => void;
+  onBorrar?: () => void;
 }) {
   // Valor de cada área la vez anterior, para comparar
   const antes = useMemo(() => {
@@ -378,18 +531,37 @@ function TarjetaTest({
           <ClipboardList className="mt-0.5 h-5 w-5 shrink-0 text-dorado" />
           <div>
             <p className="font-medium text-foreground">{t.nombre}</p>
-            <p className="text-sm text-tenue">Tomado el {fechaDia(t.fecha)}</p>
+            {conNota && (
+              <p className="text-sm text-tenue">
+                Tomado el {fechaDia(t.fecha)}
+                {t.informeId && (
+                  <>
+                    {" · "}
+                    <Link href={`/informes/detalle/${t.informeId}`} className="inline-flex items-center gap-1 text-dorado hover:underline">
+                      <FileText className="h-3.5 w-3.5" />
+                      {t.informeTitulo || "Ver la nota"}
+                    </Link>
+                  </>
+                )}
+              </p>
+            )}
             {t.evalua && <p className="mt-1 text-sm text-suave">{t.evalua}</p>}
           </div>
         </div>
-        <div className="flex gap-1">
-          <Button variant="ghost" size="sm" onClick={onEditar} className="text-suave">
-            <Pencil className="mr-1 h-4 w-4" /> Corregir
-          </Button>
-          <Button variant="ghost" size="sm" onClick={onBorrar} className="text-tenue hover:text-peligro" aria-label={`Borrar ${t.nombre}`}>
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </div>
+        {(onEditar || onBorrar) && (
+          <div className="flex gap-1">
+            {onEditar && (
+              <Button type="button" variant="ghost" size="sm" onClick={onEditar} className="text-suave">
+                <Pencil className="mr-1 h-4 w-4" /> Corregir
+              </Button>
+            )}
+            {onBorrar && (
+              <Button type="button" variant="ghost" size="sm" onClick={onBorrar} className="text-tenue hover:text-peligro" aria-label={`Quitar ${t.nombre}`}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            )}
+          </div>
+        )}
       </div>
 
       {t.resultados.length > 0 && (
