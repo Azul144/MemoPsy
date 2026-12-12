@@ -24,6 +24,16 @@ interface PacienteDeHistoria {
 const fechaCorta = (iso: string) =>
   new Intl.DateTimeFormat("es-AR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Argentina/Buenos_Aires" }).format(new Date(iso));
 
+type Estado = "todas" | "curso" | "cerrada" | "sin";
+const estadoDe = (p: PacienteDeHistoria): Exclude<Estado, "todas"> => (!p.historiaId ? "sin" : p.cerrada ? "cerrada" : "curso");
+const PESTANAS: { valor: Estado; texto: string }[] = [
+  { valor: "todas", texto: "Todas" },
+  { valor: "curso", texto: "En curso" },
+  { valor: "cerrada", texto: "Cerradas" },
+  { valor: "sin", texto: "Sin abrir" },
+];
+const iniciales = (p: PacienteDeHistoria) => `${p.nombre.charAt(0)}${p.apellido.charAt(0)}`.toUpperCase();
+
 function EstadoHistoria({ p }: { p: PacienteDeHistoria }) {
   if (!p.historiaId) return <Badge className="bg-superficie/40 text-suave hover:bg-superficie/40">Sin abrir</Badge>;
   if (p.cerrada) return <Badge className="bg-sky-500/20 text-info hover:bg-sky-500/20">Cerrada</Badge>;
@@ -34,6 +44,7 @@ export default function HistoriasClinicasPage() {
   const [pacientes, setPacientes] = useState<PacienteDeHistoria[] | null>(null);
   const [error, setError] = useState("");
   const [filtro, setFiltro] = useState("");
+  const [estado, setEstado] = useState<Estado>("todas");
 
   useEffect(() => {
     fetch("/api/historias-clinicas")
@@ -47,9 +58,12 @@ export default function HistoriasClinicasPage() {
 
   const filtrados = useMemo(() => {
     const t = filtro.trim().toLowerCase();
-    if (!pacientes || !t) return pacientes ?? [];
-    return pacientes.filter((p) => `${p.nombre} ${p.apellido} ${p.dni}`.toLowerCase().includes(t));
-  }, [pacientes, filtro]);
+    return (pacientes ?? []).filter(
+      (p) => (estado === "todas" || estadoDe(p) === estado) && (!t || `${p.nombre} ${p.apellido} ${p.dni}`.toLowerCase().includes(t)),
+    );
+  }, [pacientes, filtro, estado]);
+
+  const cuantos = (e: Estado) => (pacientes ?? []).filter((p) => e === "todas" || estadoDe(p) === e).length;
 
   return (
     <div className="min-h-screen">
@@ -76,30 +90,58 @@ export default function HistoriasClinicasPage() {
         )}
 
         {pacientes && (
-            <section className="rounded-2xl border border-borde bg-card p-5">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-lg font-semibold text-dorado">Tus pacientes</h2>
-                <div className="relative w-full sm:w-64">
-                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tenue" />
-                  <Input
-                    value={filtro}
-                    onChange={(e) => setFiltro(e.target.value)}
-                    placeholder="Filtrar por nombre o DNI"
-                    className="border-borde-fuerte bg-background pl-9 text-foreground"
-                  />
-                </div>
-              </div>
+          <section className="rounded-2xl border border-borde bg-card p-6">
+            <div className="mb-5">
+              <h2 className="text-lg font-semibold text-dorado">Tus pacientes</h2>
+              <p className="text-sm text-tenue">Abrí la historia de cada uno o descargala en PDF.</p>
+            </div>
 
-              {filtrados.length === 0 ? (
-                <p className="py-8 text-center text-sm text-tenue">
-                  {pacientes.length === 0
-                    ? "Todavía no tenés pacientes con turnos o notas. Su historia se puede abrir cuando tengan al menos uno."
-                    : "Ningún paciente coincide con el filtro."}
-                </p>
-              ) : (
-                <ul className="divide-y divide-gray-700">
-                  {filtrados.map((p) => (
-                    <li key={p.pacienteId} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            {/* Buscador y estado, en el mismo recuadro que los filtros de las notas */}
+            <div className="mb-5 flex flex-col gap-3 rounded-xl border border-borde bg-background/40 p-4 md:flex-row md:items-center md:justify-between">
+              <div className="relative w-full md:max-w-sm">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tenue" />
+                <Input
+                  aria-label="Buscar paciente"
+                  value={filtro}
+                  onChange={(e) => setFiltro(e.target.value)}
+                  placeholder="Nombre o DNI"
+                  className="border-borde-fuerte bg-background pl-9 text-foreground"
+                />
+              </div>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por estado">
+                {PESTANAS.map((t) => (
+                  <button
+                    key={t.valor}
+                    type="button"
+                    onClick={() => setEstado(t.valor)}
+                    aria-pressed={estado === t.valor}
+                    className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
+                      estado === t.valor ? "bg-primary text-primary-foreground" : "text-suave hover:bg-superficie hover:text-foreground"
+                    }`}
+                  >
+                    {t.texto} <span className="ml-0.5 opacity-70">{cuantos(t.valor)}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {filtrados.length === 0 ? (
+              <p className="py-8 text-center text-sm text-tenue">
+                {pacientes.length === 0
+                  ? "Todavía no tenés pacientes con turnos o notas. Su historia se puede abrir cuando tengan al menos uno."
+                  : "Ningún paciente coincide con el filtro."}
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {filtrados.map((p) => (
+                  <li
+                    key={p.pacienteId}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-borde bg-background/40 px-4 py-3 transition-colors hover:border-borde-fuerte"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-dorado/15 text-sm font-semibold text-dorado" aria-hidden>
+                        {iniciales(p)}
+                      </span>
                       <div className="min-w-0">
                         <p className="font-medium text-foreground">
                           {p.apellido}, {p.nombre}
@@ -110,27 +152,28 @@ export default function HistoriasClinicasPage() {
                           {p.fechaActualizacion ? ` · actualizada el ${fechaCorta(p.fechaActualizacion)}` : ""}
                         </p>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <EstadoHistoria p={p} />
-                        {p.historiaId && (
-                          <Button asChild size="sm" variant="outline" className="border-borde-fuerte text-texto-2 hover:bg-superficie hover:text-foreground">
-                            <a href={`/api/historias-clinicas/${p.pacienteId}/pdf`} title="Descargar en PDF">
-                              <Download className="h-4 w-4" />
-                            </a>
-                          </Button>
-                        )}
-                        <Button asChild size="sm" className="bg-primary text-primary-foreground hover:bg-opacity-80">
-                          <Link href={`/informes/historias/${p.pacienteId}`}>
-                            {p.historiaId ? <BookOpen className="mr-2 h-4 w-4" /> : <FileSignature className="mr-2 h-4 w-4" />}
-                            {p.historiaId ? "Abrir" : "Completar"}
-                          </Link>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <EstadoHistoria p={p} />
+                      {p.historiaId && (
+                        <Button asChild size="sm" variant="outline" className="border-borde-fuerte text-texto-2 hover:bg-superficie hover:text-foreground">
+                          <a href={`/api/historias-clinicas/${p.pacienteId}/pdf`} title="Descargar en PDF" aria-label={`Descargar la historia de ${p.nombre} ${p.apellido} en PDF`}>
+                            <Download className="h-4 w-4" />
+                          </a>
                         </Button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+                      )}
+                      <Button asChild size="sm" className="bg-primary text-primary-foreground hover:bg-opacity-80">
+                        <Link href={`/informes/historias/${p.pacienteId}`}>
+                          {p.historiaId ? <BookOpen className="mr-2 h-4 w-4" /> : <FileSignature className="mr-2 h-4 w-4" />}
+                          {p.historiaId ? "Abrir" : "Completar"}
+                        </Link>
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         )}
       </main>
     </div>
