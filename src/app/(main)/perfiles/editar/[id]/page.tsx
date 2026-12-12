@@ -8,10 +8,9 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
-import { Checkbox } from "@/components/ui/checkbox"
+import SelectorPermisos from "@/components/perfiles/SelectorPermisos"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { AlertCircle, KeyRound, CheckCircle, ShieldCheck } from "lucide-react"
+import { AlertCircle, CheckCircle, Loader2, Shield, ShieldCheck } from "lucide-react"
 
 interface PerfilFormData {
   nombre: string
@@ -172,13 +171,16 @@ export default function EditarPerfilPage() { // Renamed component
     if (success) setSuccess(null)
   }
 
-  const handlePermisoChange = (permisoId: string, checked: boolean) => {
+  const handlePermisosChange = (ids: string[], marcado: boolean) => {
     setSelectedPermisoIds((prev) => {
-      const newSet = new Set(prev)
-      if (checked) newSet.add(permisoId)
-      else newSet.delete(permisoId)
-      return newSet
+      const nuevo = new Set(prev)
+      for (const permisoId of ids) {
+        if (marcado) nuevo.add(permisoId)
+        else nuevo.delete(permisoId)
+      }
+      return nuevo
     })
+    if (success) setSuccess(null)
   }
 
   const validateForm = (): boolean => {
@@ -258,12 +260,6 @@ export default function EditarPerfilPage() { // Renamed component
     }
   }
 
-  const resetForm = () => {
-    // The "Limpiar" button is disabled as per requirements.
-    // If it were to re-fetch data, the logic would be:
-    //     /* ... rest of fetch logic ... */
-  }
-
   // Updated loading condition
   if (status === "loading" || hasPermissionPage === null || (hasPermissionPage === true && isLoadingProfile)) {
     return (
@@ -289,179 +285,113 @@ export default function EditarPerfilPage() { // Renamed component
     )
   }
 
+  const alerta = (texto: string, tipo: "exito" | "error") => (
+    <Alert className={tipo === "exito" ? "border-green-500/60 bg-green-500/10" : "border-red-500/60 bg-red-500/10"}>
+      {tipo === "exito" ? <CheckCircle className="h-4 w-4 text-exito" /> : <AlertCircle className="h-4 w-4 text-peligro" />}
+      <AlertDescription className={tipo === "exito" ? "text-exito" : "text-peligro"}>{texto}</AlertDescription>
+    </Alert>
+  )
+
   return (
     <div className="min-h-screen">
+      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+        <EncabezadoPagina
+          titulo="Editar perfil"
+          descripcion="Actualizá el nombre, la descripción y los permisos del perfil."
+          volverA="/perfiles/listar"
+          textoVolver="Volver a la lista de perfiles"
+        />
 
-      <main className="mx-auto w-full max-w-6xl px-6 py-10">
-        <EncabezadoPagina titulo={<>Editar Perfil {/* Changed Title */}</>} descripcion={<>Actualiza los detalles y permisos del perfil. {/* Changed Description */}</>} volverA="/perfiles" textoVolver="Volver a Perfiles" />
-        <Card className="max-w-4xl mx-auto" style={{ backgroundColor: "var(--card)", borderColor: "var(--borde)" }}>
+        <form onSubmit={handleSubmit} className="mx-auto max-w-5xl space-y-6">
+          {success && alerta(success, "exito")}
+          {error && alerta(error, "error")}
+          {profileError && !error && alerta(profileError, "error")}
 
-          <CardContent>
-            {success && (
-              <Alert className="mb-6 border-green-500 bg-green-900 bg-opacity-30">
-                <CheckCircle className="h-4 w-4 text-exito" />
-                <AlertDescription className="text-exito">{success}</AlertDescription>
-              </Alert>
-            )}
-
-            {error && ( // For form submission errors
-              <Alert className="mb-6 border-red-500 bg-red-500/10 bg-opacity-30">
-                <AlertCircle className="h-4 w-4 text-peligro" />
-                <AlertDescription className="text-peligro">{error}</AlertDescription>
-              </Alert>
-            )}
-
-            {/* Alert for profile loading errors - displayed if profileError is set and no form submission error is active */}
-            {profileError && !error && (
-              <Alert className="mb-6 border-red-500 bg-red-500/10 bg-opacity-30">
-                <AlertCircle className="h-4 w-4 text-peligro" />
-                <AlertDescription className="text-peligro">{profileError}</AlertDescription>
-              </Alert>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <Label htmlFor="nombre" className="text-texto-2 font-medium">
-                    Nombre del Perfil *
-                  </Label>
-                  <Input
-                    id="nombre"
-                    name="nombre"
-                    value={formData.nombre}
-                    onChange={handleChange}
-                    required
-                    className="bg-superficie text-foreground border-borde-fuerte focus:ring-teal-500 focus:border-teal-500 mt-2"
-                    placeholder="Ej: Secretaría, Coordinación"
-                  />
-                  {fieldErrors.nombre && <p className="text-peligro text-sm mt-1">{fieldErrors.nombre}</p>}
-                </div>
-
-                <div>
-                  <Label htmlFor="descripcion" className="text-texto-2 font-medium">
-                    Descripción *
-                  </Label>
-                  <Textarea
-                    id="descripcion"
-                    name="descripcion"
-                    value={formData.descripcion}
-                    onChange={handleChange}
-                    required
-                    className="bg-superficie text-foreground border-borde-fuerte focus:ring-teal-500 focus:border-teal-500 mt-2 h-24"
-                    placeholder="Describe las responsabilidades y alcance de este perfil..."
-                  />
-                  {fieldErrors.descripcion && <p className="text-peligro text-sm mt-1">{fieldErrors.descripcion}</p>}
-                </div>
+          <section className="rounded-3xl border border-borde bg-card p-5 shadow-lg shadow-black/20 sm:p-7">
+            <div className="mb-5 flex items-start gap-3">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                <Shield className="h-5 w-5" />
+              </span>
+              <div>
+                <h3 className="text-lg font-semibold text-texto-2">Datos del perfil</h3>
+                <p className="text-sm text-tenue">Cómo se llama y para qué sirve.</p>
               </div>
-
-              <div className="space-y-4 pt-4">
-                <div className="flex items-center mb-4">
-                  <KeyRound className="w-6 h-6 mr-3 text-info" />
-                  <h3 className="text-xl font-semibold text-texto-2">Asignar Permisos</h3>
-                  <span className="ml-auto text-sm text-tenue">
-                    {selectedPermisoIds.size} permisos seleccionados
-                  </span>
-                </div>
-
-                {isLoadingPermisos && (
-                  <div className="text-center py-8">
-                    <div className="text-suave">Cargando permisos disponibles...</div>
-                  </div>
-                )}
-
-                {errorPermisos && (
-                  <Alert className="border-red-500 bg-red-500/10 bg-opacity-30">
-                    <AlertCircle className="h-4 w-4 text-peligro" />
-                    <AlertDescription className="text-peligro">{errorPermisos}</AlertDescription>
-                  </Alert>
-                )}
-
-                {!isLoadingPermisos && !errorPermisos && Object.keys(groupedPermisos).length === 0 && (
-                  <div className="text-center py-8 text-tenue">No hay permisos disponibles para asignar.</div>
-                )}
-
-                {Object.entries(groupedPermisos).map(([modulo, permisosDelModulo]) => (
-                  <Card key={modulo} className="bg-background border-borde shadow-sm">
-                    <CardHeader className="pb-3 pt-4 px-4">
-                      <CardTitle className="text-lg font-medium flex items-center" style={{ color: "var(--dorado)" }}>
-                        Módulo - {modulo}
-                        <span className="ml-auto text-sm text-tenue">
-                          {permisosDelModulo.filter((p) => selectedPermisoIds.has(p.id)).length}/
-                          {permisosDelModulo.length}
-                        </span>
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 p-4">
-                      {permisosDelModulo.map((permiso) => (
-                        <div
-                          key={permiso.id}
-                          className="flex items-start space-x-3 p-2 rounded-md hover:bg-superficie transition-colors"
-                        >
-                          <Checkbox
-                            id={`permiso-${permiso.id}`}
-                            checked={selectedPermisoIds.has(permiso.id)}
-                            onCheckedChange={(checked) => handlePermisoChange(permiso.id, Boolean(checked))}
-                            className="border-borde-fuerte data-[state=checked]:bg-primary !text-primary-foreground data-[state=checked]:border-teal-600 mt-1"
-                          />
-                          <div className="flex-1">
-                            <Label
-                              htmlFor={`permiso-${permiso.id}`}
-                              className="text-suave text-sm cursor-pointer select-none font-medium leading-tight"
-                            >
-                              {permiso.nombre}
-                            </Label>
-                            {permiso.descripcion && (
-                              <p className="text-sm text-tenue mt-1 leading-tight">{permiso.descripcion}</p>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </CardContent>
-                  </Card>
-                ))}
+            </div>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-[2fr_3fr]">
+              <div>
+                <Label htmlFor="nombre" className="font-medium text-texto-2">
+                  Nombre <span className="text-peligro">*</span>
+                </Label>
+                <Input
+                  id="nombre"
+                  name="nombre"
+                  value={formData.nombre}
+                  onChange={handleChange}
+                  required
+                  className="mt-2 border-borde-fuerte bg-superficie text-foreground"
+                  placeholder="Ej: Secretaría, Coordinación"
+                />
+                {fieldErrors.nombre && <p className="mt-1 text-sm text-peligro">{fieldErrors.nombre}</p>}
               </div>
-
-              {fieldErrors.general && (
-                <Alert className="border-red-500 bg-red-500/10 bg-opacity-30">
-                  <AlertCircle className="h-4 w-4 text-peligro" />
-                  <AlertDescription className="text-peligro">{fieldErrors.general}</AlertDescription>
-                </Alert>
-              )}
-
-              <div className="flex flex-col sm:flex-row justify-between items-center pt-6 gap-4 border-t border-borde">
-                <div className="flex gap-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => router.push("/perfiles")}
-                    className="text-suave border-borde-fuerte hover:bg-superficie"
-                  >
-                    Cancelar
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={resetForm}
-                    className="text-suave border-borde-fuerte hover:bg-superficie"
-                    disabled={isLoading || isLoadingProfile || true} // Disabled "Limpiar" button as per instruction
-                  >
-                    Limpiar
-                  </Button>
-                </div>
-
-                <Button
-                  type="submit"
-                  disabled={isLoading || isLoadingPermisos || isLoadingProfile} // Consider isLoadingProfile too
-                  style={{ backgroundColor: "var(--primary)", color: "var(--primary-foreground)" }}
-                  className="font-semibold py-3 px-8 rounded-lg transition-colors duration-300 flex items-center justify-center min-w-[200px]"
-                >
-                  <ShieldCheck className="w-5 h-5 mr-2" /> {/* Changed Icon */}
-                  {isLoading ? "Guardando..." : "Guardar Cambios"} {/* Changed Text */}
-                </Button>
+              <div>
+                <Label htmlFor="descripcion" className="font-medium text-texto-2">
+                  Descripción <span className="text-peligro">*</span>
+                </Label>
+                <Textarea
+                  id="descripcion"
+                  name="descripcion"
+                  value={formData.descripcion}
+                  onChange={handleChange}
+                  required
+                  rows={3}
+                  className="mt-2 min-h-0 resize-none border-borde-fuerte bg-superficie text-foreground"
+                  placeholder="Qué responsabilidades y alcance tiene este perfil..."
+                />
+                {fieldErrors.descripcion && <p className="mt-1 text-sm text-peligro">{fieldErrors.descripcion}</p>}
               </div>
-            </form>
-          </CardContent>
-        </Card>
+            </div>
+          </section>
+
+          <section className="rounded-3xl border border-borde bg-card p-5 shadow-lg shadow-black/20 sm:p-7">
+            {errorPermisos ? (
+              alerta(errorPermisos, "error")
+            ) : (
+              <SelectorPermisos
+                permisosPorModulo={groupedPermisos}
+                seleccionados={selectedPermisoIds}
+                onCambiar={handlePermisosChange}
+                cargando={isLoadingPermisos}
+              />
+            )}
+          </section>
+
+          {fieldErrors.general && alerta(fieldErrors.general, "error")}
+
+          <div className="sticky bottom-4 z-10 flex flex-col-reverse gap-3 rounded-2xl border border-borde bg-card/95 p-3 shadow-lg shadow-black/30 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+            <span className="px-2 text-sm text-tenue">
+              {selectedPermisoIds.size} {selectedPermisoIds.size === 1 ? "permiso marcado" : "permisos marcados"}
+            </span>
+            <div className="flex flex-col-reverse gap-3 sm:flex-row">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => router.push("/perfiles/listar")}
+                className="border-borde-fuerte text-suave hover:bg-superficie"
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                disabled={isLoading || isLoadingPermisos || isLoadingProfile}
+                style={{ backgroundColor: "var(--primary)", color: "var(--primary-foreground)" }}
+                className="flex min-w-[180px] items-center justify-center font-semibold"
+              >
+                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
+                {isLoading ? "Guardando..." : "Guardar cambios"}
+              </Button>
+            </div>
+          </div>
+        </form>
       </main>
     </div>
   )
