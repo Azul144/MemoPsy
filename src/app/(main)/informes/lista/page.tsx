@@ -740,6 +740,7 @@ function ListaInformes() {
                     
                     <Button
                       onClick={handleApplyGeneralSearch}
+                      aria-label="Buscar por paciente"
                       className="bg-primary text-primary-foreground hover:bg-opacity-80"
                     >
                       <Search className="w-4 h-4" />
@@ -761,14 +762,23 @@ function ListaInformes() {
                     <Label htmlFor="etiqueta-filter" className="text-suave mb-2 block">
                       Filtrar por Etiqueta
                     </Label>
-                    <Input
-                      id="etiqueta-filter"
-                      value={etiquetaInput}
-                      onChange={(e) => setEtiquetaInput(e.target.value)}
-                      onKeyDown={(e) => { if (e.key === 'Enter') handleApplyGeneralSearch(); }}
-                      placeholder="Ej: ansiedad, seguimiento..."
-                      className="bg-background border-borde-fuerte text-foreground placeholder-gray-400"
-                    />
+                    <div className="flex gap-2">
+                      <Input
+                        id="etiqueta-filter"
+                        value={etiquetaInput}
+                        onChange={(e) => setEtiquetaInput(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === 'Enter') handleApplyGeneralSearch(); }}
+                        placeholder="Ej: ansiedad, seguimiento..."
+                        className="flex-1 bg-background border-borde-fuerte text-foreground placeholder-gray-400"
+                      />
+                      <Button
+                        onClick={handleApplyGeneralSearch}
+                        aria-label="Buscar por etiqueta"
+                        className="bg-primary text-primary-foreground hover:bg-opacity-80"
+                      >
+                        <Search className="w-4 h-4" />
+                      </Button>
+                    </div>
                   </div>
 
                   {selectedPacienteFilterPsicologo && (

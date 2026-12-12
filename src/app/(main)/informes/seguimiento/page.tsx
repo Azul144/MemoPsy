@@ -80,7 +80,7 @@ export default function MisSeguimientosPage() {
           volverA="/welcome"
           textoVolver="Volver al inicio"
         />
-        <div>
+        <div className="mx-auto w-full max-w-4xl">
 
         <div role="tablist" aria-label="Carpetas" className="mb-6 flex gap-2 rounded-2xl border border-borde p-1.5" style={{ backgroundColor: "var(--card)" }}>
           {([
