@@ -10,7 +10,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 import { Badge } from "@/components/ui/badge"
 import { TypographyP } from '@/components/ui/typography';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu"
-import { Users, Shield, Edit3, Trash2, MoreVertical, Search, AlertCircle, PlusCircle, Loader2 } from "lucide-react"
+import { Users, Shield, Edit3, Trash2, MoreVertical, Search, AlertCircle, Loader2 } from "lucide-react"
 import { avisoExito, avisoError, confirmar } from "@/lib/avisos";
 
 interface PerfilActionPermissions {
@@ -158,7 +158,6 @@ export default function ListarPerfilesPage() {
     }
   }
 
-  const navigateToRegister = () => router.push("/perfiles/registrar")
 
   const insigniasPermisos = (perfil: PerfilCompleto) => {
     const permisosPorModulo = perfil.permisos.reduce(
@@ -242,17 +241,7 @@ export default function ListarPerfilesPage() {
 
       {/* Main Content */}
       <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
-        <EncabezadoPagina titulo="Perfiles" descripcion="Perfiles del sistema y los permisos de cada uno." volverA="/perfiles" textoVolver="Volver a Perfiles">
-          {perfilActionPermissions.canRegister && (
-            <Button
-              onClick={navigateToRegister}
-              style={{ backgroundColor: "var(--primary)", color: "var(--primary-foreground)" }}
-              className="flex items-center"
-            >
-              <PlusCircle className="w-5 h-5 mr-2" /> Registrar perfil
-            </Button>
-          )}
-        </EncabezadoPagina>
+        <EncabezadoPagina titulo="Perfiles" descripcion="Perfiles del sistema y los permisos de cada uno." volverA="/perfiles" textoVolver="Volver a Perfiles" />
 
         <div className="mb-6 flex items-center bg-background p-3 rounded-lg shadow">
           <Search className="text-tenue mr-3 w-5 h-5" />
