@@ -367,7 +367,7 @@ export default function EditarPerfilPage() { // Renamed component
 
           {fieldErrors.general && alerta(fieldErrors.general, "error")}
 
-          <div className="sticky bottom-4 z-10 flex flex-col-reverse gap-3 rounded-2xl border border-borde bg-card/95 p-3 shadow-lg shadow-black/30 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col-reverse gap-3 border-t border-borde pt-6 sm:flex-row sm:items-center sm:justify-between">
             <span className="px-2 text-sm text-tenue">
               {selectedPermisoIds.size} {selectedPermisoIds.size === 1 ? "permiso marcado" : "permisos marcados"}
             </span>
