@@ -146,7 +146,7 @@ export default function AuditoriaPage() {
 
   return (
     <div className="min-h-screen">
-      <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
+      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
         <EncabezadoPagina
           titulo="Registro de auditoría"
           descripcion="Ingresos al sistema y cambios sobre datos sensibles: quién, qué, sobre qué registro y cuándo. Nunca se muestra contenido clínico."

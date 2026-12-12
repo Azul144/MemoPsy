@@ -22,21 +22,24 @@ export default function AvisoCrisisPage() {
   // Solo el paciente le avisa a su psicólogo/a (la API lo vuelve a controlar)
   if (!session?.user?.pacienteId) {
     return (
-      <main className="mx-auto w-full max-w-3xl px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <EncabezadoPagina titulo="Avisar a mi psicólogo/a" volverA="/welcome" textoVolver="Volver al inicio" />
+        <div className="mx-auto w-full max-w-3xl">
         <p className="text-suave">Esta opción es para pacientes: les permite avisarle a su psicólogo/a que están atravesando una crisis.</p>
+        </div>
       </main>
     )
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-10">
+    <main className="mx-auto w-full max-w-6xl px-6 py-10">
       <EncabezadoPagina
         titulo="Avisar a mi psicólogo/a"
         descripcion="Con un toque, tu psicólogo/a recibe el aviso al instante, con el día y la hora. Lo que te pasó lo charlan en la sesión."
         volverA="/welcome"
         textoVolver="Volver al inicio"
       />
+      <div className="mx-auto w-full max-w-3xl">
 
       {estado === "enviado" ? (
         <section className="space-y-4 rounded-3xl border border-borde bg-card p-6" role="status">
@@ -79,6 +82,7 @@ export default function AvisoCrisisPage() {
           <p className="text-xs leading-relaxed text-crisis-texto-2">Solo se envía el aviso con el día y la hora. También le llega a tu contacto de confianza, si lo cargaste en Mi cuenta. Si estás en peligro ahora, llamá al 911.</p>
         </section>
       )}
+      </div>
     </main>
   )
 }

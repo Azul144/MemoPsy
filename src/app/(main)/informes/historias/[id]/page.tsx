@@ -183,11 +183,13 @@ export default function HistoriaClinicaPage({ params }: { params: Promise<{ id: 
 
   if (errorCarga) {
     return (
-      <main className="mx-auto w-full max-w-4xl px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <EncabezadoPagina titulo="Historia clínica" volverA="/informes/historias" textoVolver="Volver a Historias clínicas" />
+        <div className="mx-auto w-full max-w-4xl">
         <div className="flex items-center gap-2 rounded-md border border-red-400/40 bg-red-500/10 p-3 text-peligro">
           <AlertCircle className="h-5 w-5 shrink-0" />
           {errorCarga}
+        </div>
         </div>
       </main>
     );
@@ -208,7 +210,7 @@ export default function HistoriaClinicaPage({ params }: { params: Promise<{ id: 
 
   return (
     <div className="min-h-screen">
-      <main className="mx-auto w-full max-w-4xl px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <EncabezadoPagina
           titulo={`${paciente.apellido}, ${paciente.nombre}`}
           descripcion={tieneHistoria ? "Historia clínica psicológica" : "Esta persona todavía no tiene historia clínica: completá la admisión y guardala para abrirla."}
@@ -224,6 +226,7 @@ export default function HistoriaClinicaPage({ params }: { params: Promise<{ id: 
             </Button>
           )}
         </EncabezadoPagina>
+        <div className="mx-auto w-full max-w-4xl">
 
         <p className="mb-6 flex items-start gap-2 rounded-md border border-borde bg-background p-3 text-sm text-suave">
           <Lock className="mt-0.5 h-4 w-4 shrink-0 text-dorado" />
@@ -457,6 +460,7 @@ export default function HistoriaClinicaPage({ params }: { params: Promise<{ id: 
             <SeccionTests pacienteId={id} numero={6} />
           </div>
         )}
+        </div>
       </main>
     </div>
   );

@@ -69,7 +69,7 @@ export default function MisSeguimientosPage() {
 
   return (
     <div className="min-h-screen">
-      <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
         <EncabezadoPagina
           titulo="Mi tratamiento"
           descripcion={
@@ -80,6 +80,7 @@ export default function MisSeguimientosPage() {
           volverA="/welcome"
           textoVolver="Volver al inicio"
         />
+        <div className="mx-auto w-full max-w-3xl">
 
         <div role="tablist" aria-label="Carpetas" className="mb-6 flex gap-2 rounded-2xl border border-borde p-1.5" style={{ backgroundColor: "var(--card)" }}>
           {([
@@ -134,6 +135,7 @@ export default function MisSeguimientosPage() {
             ))}
           </div>
         )}
+        </div>
       </main>
     </div>
   )

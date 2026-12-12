@@ -348,7 +348,7 @@ export default function ListarUsuariosPage() {
 
   return (
     <div className="min-h-screen">
-      <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
+      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
         <EncabezadoPagina
           titulo="Usuarios"
           descripcion="Las cuentas del sistema, con su perfil y su estado."

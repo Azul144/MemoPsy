@@ -109,13 +109,14 @@ export default function MiCuentaPage() {
 
   return (
     <div className="min-h-screen">
-      <main className="mx-auto w-full max-w-5xl px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <EncabezadoPagina
           titulo="Mi cuenta"
           descripcion="Tu foto, tus datos personales y tu contraseña."
           volverA="/welcome"
           textoVolver="Volver al inicio"
         />
+        <div className="mx-auto w-full max-w-5xl">
 
         {!datos ? (
           <div className="flex items-center justify-center gap-3 py-16 text-suave">
@@ -202,6 +203,7 @@ export default function MiCuentaPage() {
             </form>
           </div>
         )}
+        </div>
       </main>
     </div>
   );

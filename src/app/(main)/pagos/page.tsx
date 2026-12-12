@@ -147,7 +147,7 @@ export default function PagosPage() {
 
   return (
     <div className="min-h-screen">
-      <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
+      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
         <EncabezadoPagina
           titulo="Pagos"
           descripcion={
