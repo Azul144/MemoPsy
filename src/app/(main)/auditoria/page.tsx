@@ -3,11 +3,11 @@
 // Pantalla de SOLO LECTURA para el Auditor y el Administrador (RF 4.2).
 
 import { useCallback, useEffect, useState } from "react"
-import Link from "next/link"
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
-import { AlertCircle, CalendarCheck, ChevronLeft, ChevronRight, Eye, Filter, Loader2, XCircle } from "lucide-react"
+import { AlertCircle, ChevronLeft, ChevronRight, Filter, Loader2, XCircle } from "lucide-react"
 import EncabezadoPagina from "@/components/sistema/EncabezadoPagina"
+import { PestanasAuditoria, SoloLectura } from "@/components/auditoria/NavegacionAuditoria"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -151,15 +151,10 @@ export default function AuditoriaPage() {
           titulo="Registro de auditoría"
           descripcion="Ingresos al sistema y cambios sobre datos sensibles: quién, qué, sobre qué registro y cuándo. Nunca se muestra contenido clínico."
         >
-          <Badge variant="outline" className="border-sky-500 px-3 py-1 text-info">
-            <Eye className="mr-1.5 h-3.5 w-3.5" /> Solo lectura
-          </Badge>
-          <Button asChild variant="outline" className="border-dorado/60 text-dorado">
-            <Link href="/auditoria/recepcion">
-              <CalendarCheck className="mr-1.5 h-4 w-4" /> Recepción del día
-            </Link>
-          </Button>
+          <SoloLectura />
         </EncabezadoPagina>
+
+        <PestanasAuditoria />
 
         {/* Filtros */}
         <div className="mb-6 rounded-2xl border border-foreground/10 bg-background p-4">
