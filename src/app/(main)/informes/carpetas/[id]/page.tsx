@@ -258,23 +258,44 @@ export default function CarpetaPacientePage({ params }: { params: Promise<{ id: 
 
           <TabsContent value="seguimientos">
             <section className="rounded-2xl border border-borde bg-card p-5">
-              <div className="mb-4 flex flex-wrap items-end gap-3">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-borde pb-5">
                 <div>
-                  <Label htmlFor="desde" className="text-suave">Desde</Label>
-                  <Input id="desde" type="date" value={desde} onChange={(e) => setDesde(e.target.value)} className="border-borde-fuerte bg-background text-foreground" />
+                  <h2 className="text-lg font-semibold text-dorado">Seguimientos compartidos</h2>
+                  <p className="mt-0.5 text-sm text-tenue">
+                    {desde || hasta
+                      ? `${seguimientosFiltrados.length} de ${carpeta.seguimientos.length} entre esas fechas`
+                      : `${carpeta.seguimientos.length} ${carpeta.seguimientos.length === 1 ? "seguimiento" : "seguimientos"} en total`}
+                  </p>
                 </div>
-                <div>
-                  <Label htmlFor="hasta" className="text-suave">Hasta</Label>
-                  <Input id="hasta" type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} className="border-borde-fuerte bg-background text-foreground" />
+                <div className="flex flex-wrap items-end gap-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="desde" className="text-xs font-medium uppercase tracking-wide text-tenue">Desde</Label>
+                    <Input
+                      id="desde"
+                      type="date"
+                      value={desde}
+                      max={hasta || undefined}
+                      onChange={(e) => setDesde(e.target.value)}
+                      className="w-40 border-borde-fuerte bg-superficie text-foreground"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="hasta" className="text-xs font-medium uppercase tracking-wide text-tenue">Hasta</Label>
+                    <Input
+                      id="hasta"
+                      type="date"
+                      value={hasta}
+                      min={desde || undefined}
+                      onChange={(e) => setHasta(e.target.value)}
+                      className="w-40 border-borde-fuerte bg-superficie text-foreground"
+                    />
+                  </div>
+                  {(desde || hasta) && (
+                    <Button variant="ghost" onClick={() => { setDesde(""); setHasta(""); }} className="text-suave hover:text-foreground">
+                      Ver todos
+                    </Button>
+                  )}
                 </div>
-                {(desde || hasta) && (
-                  <Button variant="ghost" onClick={() => { setDesde(""); setHasta(""); }} className="text-suave">
-                    Ver todos
-                  </Button>
-                )}
-                <p className="ml-auto text-sm text-tenue">
-                  {seguimientosFiltrados.length} de {carpeta.seguimientos.length} seguimientos
-                </p>
               </div>
               {seguimientosFiltrados.length === 0 ? (
                 <p className="py-6 text-center text-sm text-tenue">
