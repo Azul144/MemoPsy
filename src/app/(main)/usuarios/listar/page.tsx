@@ -6,11 +6,8 @@ import EncabezadoPagina from "@/components/sistema/EncabezadoPagina";
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu"
-import { TypographyP } from '@/components/ui/typography';
-import { Loader2, Edit3, UserCheck, UserX, MoreVertical, Search, AlertCircle, PlusCircle } from "lucide-react"
+import { Loader2, Edit3, UserCheck, UserX, Search, AlertCircle } from "lucide-react"
 import { avisoExito, avisoError, confirmar } from "@/lib/avisos";
 
 interface UserActionPermissions {
@@ -71,6 +68,15 @@ const COLOR_PERFIL: Record<string, string> = {
 function nombresObrasSociales(obras?: { nombre: string }[]): string {
   if (!obras || obras.length === 0) return "Sin cargar"
   return obras.map((o) => (o.nombre.trim().toLowerCase() === "particular" ? "Particular" : o.nombre)).join(", ")
+}
+
+// Perfiles de una cuenta; si no tiene ninguno cargado, se deducen de sus datos de psicólogo o paciente
+function perfilesDe(user: UsuarioCompleto) {
+  if (user.perfiles?.length) return user.perfiles
+  const deducidos: { id: string; nombre: string; descripcion: string }[] = []
+  if (user.psicologo) deducidos.push({ id: "psicologo", nombre: "Psicólogo", descripcion: "" })
+  if (user.paciente) deducidos.push({ id: "paciente", nombre: "Paciente", descripcion: "" })
+  return deducidos
 }
 
 export default function ListarUsuariosPage() {
@@ -170,6 +176,19 @@ export default function ListarUsuariosPage() {
     )
   }, [usuarios, searchTerm])
 
+  const [filtroPerfil, setFiltroPerfil] = useState("")
+
+  const conteoPerfiles = useMemo(() => {
+    const cuenta = new Map<string, number>()
+    for (const u of usuarios) for (const p of perfilesDe(u)) cuenta.set(p.nombre, (cuenta.get(p.nombre) ?? 0) + 1)
+    return [...cuenta.entries()].sort(([a], [b]) => a.localeCompare(b, "es"))
+  }, [usuarios])
+
+  const visibles = useMemo(
+    () => (filtroPerfil ? filteredUsers.filter((u) => perfilesDe(u).some((p) => p.nombre === filtroPerfil)) : filteredUsers),
+    [filteredUsers, filtroPerfil],
+  )
+
   const handleEdit = (userId: string) => {
     router.push(`/usuarios/editar/${userId}`)
   }
@@ -201,88 +220,106 @@ export default function ListarUsuariosPage() {
   const nombreDe = (user: UsuarioCompleto) =>
     user.persona ? `${user.persona.nombre} ${user.persona.apellido}` : "Sin datos personales"
 
-  const perfilesDe = (user: UsuarioCompleto) => {
-    if (user.perfiles?.length) return user.perfiles
-    const deducidos: { id: string; nombre: string; descripcion: string }[] = []
-    if (user.psicologo) deducidos.push({ id: "psicologo", nombre: "Psicólogo", descripcion: "" })
-    if (user.paciente) deducidos.push({ id: "paciente", nombre: "Paciente", descripcion: "" })
-    return deducidos
-  }
-
   const funcionDe = (perfil: { nombre: string; descripcion: string }) =>
     FUNCIONES_POR_PERFIL[perfil.nombre] ?? perfil.descripcion
 
-  const insigniasTipo = (user: UsuarioCompleto) => {
+  const iniciales = (user: UsuarioCompleto) =>
+    user.persona ? `${user.persona.nombre[0] ?? ""}${user.persona.apellido[0] ?? ""}`.toUpperCase() : user.email[0].toUpperCase()
+
+  const tarjetaUsuario = (user: UsuarioCompleto) => {
     const perfiles = perfilesDe(user)
-    if (perfiles.length === 0) {
-      return <Badge variant="outline" className="border-peligro text-peligro">Sin perfil</Badge>
+    const funciones = [...new Set(perfiles.map(funcionDe).filter(Boolean))]
+    const datos: [string, string][] = [["DNI", user.persona?.dni || "—"]]
+    if (user.psicologo) {
+      datos.push(["Especialidad", user.psicologo.especialidad || "—"])
+      datos.push(["Matrícula", user.psicologo.numeroLicencia || "—"])
+      datos.push(["Trabaja con", nombresObrasSociales(user.psicologo.obrasSociales)])
     }
-    return perfiles.map((perfil) => (
-      <Badge
-        key={perfil.id}
-        variant="outline"
-        title={funcionDe(perfil)}
-        className={COLOR_PERFIL[perfil.nombre] ?? "border-borde-fuerte text-suave"}
+    if (user.paciente) datos.push(["Obra social", user.paciente.obraSocial?.nombre || "Sin obra social"])
+
+    return (
+      <li
+        key={user.id}
+        className={`flex flex-col rounded-3xl border border-borde bg-card p-5 shadow-lg shadow-black/20 transition-colors hover:border-borde-fuerte ${
+          user.activo ? "" : "opacity-70"
+        }`}
       >
-        {perfil.nombre}
-      </Badge>
-    ))
-  }
-
-  const funcionesDe = (user: UsuarioCompleto) =>
-    perfilesDe(user)
-      .map(funcionDe)
-      .filter(Boolean)
-      .map((texto) => (
-        <p key={texto} className="text-sm text-tenue">
-          {texto}
-        </p>
-      ))
-
-  const insigniaEstado = (activo: boolean) => (
-    <Badge style={{ backgroundColor: activo ? "#2E7D32" : "#C62828", color: "#ffffff" }}>
-      {activo ? "Activo" : "Inactivo"}
-    </Badge>
-  )
-
-  const menuAcciones = (user: UsuarioCompleto) => (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-9 w-9 shrink-0 p-0 text-suave hover:text-foreground hover:bg-superficie">
-          <span className="sr-only">Abrir menú</span>
-          <MoreVertical className="h-5 w-5" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" style={{ backgroundColor: "var(--background)", borderColor: "var(--borde)" }}>
-        {userActionPermissions.canEdit && (
-          <DropdownMenuItem
-            onClick={() => handleEdit(user.id)}
-            className="text-suave hover:bg-superficie focus:bg-superficie focus:text-foreground"
-          >
-            <Edit3 className="mr-2 h-4 w-4" /> Editar
-          </DropdownMenuItem>
-        )}
-        {userActionPermissions.canToggleStatus && (
-          <DropdownMenuItem
-            onClick={() => handleToggleStatus(user.id, user.activo)}
-            className={`text-suave hover:bg-superficie focus:bg-superficie focus:text-foreground ${
-              user.activo ? "hover:!bg-red-700 focus:!bg-red-700" : "hover:!bg-green-700 focus:!bg-green-700"
+        <div className="flex items-start gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary">
+            {iniciales(user)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate text-base font-semibold leading-tight text-foreground">{nombreDe(user)}</h3>
+            <p className="truncate text-sm text-suave" title={user.email}>{user.email}</p>
+          </div>
+          <span
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
+              user.activo ? "bg-green-500/15 text-exito" : "bg-red-500/15 text-peligro"
             }`}
           >
-            {user.activo ? <UserX className="mr-2 h-4 w-4" /> : <UserCheck className="mr-2 h-4 w-4" />}
-            {user.activo ? "Desactivar" : "Activar"}
-          </DropdownMenuItem>
-        )}
-        {!userActionPermissions.canEdit && !userActionPermissions.canToggleStatus && (
-          <DropdownMenuItem disabled className="text-tenue">
-            Sin acciones
-          </DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
+            <span className={`h-1.5 w-1.5 rounded-full ${user.activo ? "bg-green-400" : "bg-red-400"}`} />
+            {user.activo ? "Activo" : "Inactivo"}
+          </span>
+        </div>
 
-  const navigateToRegister = () => router.push("/usuarios/registrar")
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {perfiles.length === 0 ? (
+            <Badge variant="outline" className="border-peligro text-peligro">Sin perfil</Badge>
+          ) : (
+            perfiles.map((perfil) => (
+              <Badge
+                key={perfil.id}
+                variant="outline"
+                title={funcionDe(perfil)}
+                className={`rounded-full ${COLOR_PERFIL[perfil.nombre] ?? "border-borde-fuerte text-suave"}`}
+              >
+                {perfil.nombre}
+              </Badge>
+            ))
+          )}
+        </div>
+        {funciones.length > 0 && <p className="mt-2 text-sm leading-snug text-tenue">{funciones.join(". ")}</p>}
+
+        <dl className="mt-4 space-y-1.5 rounded-2xl border border-borde bg-background/60 p-3 text-sm">
+          {datos.map(([etiqueta, valor]) => (
+            <div key={etiqueta} className="flex gap-3">
+              <dt className="w-24 shrink-0 text-tenue">{etiqueta}</dt>
+              <dd className="min-w-0 text-texto-2">{valor}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="min-h-4 flex-1" />
+
+        {(userActionPermissions.canEdit || userActionPermissions.canToggleStatus) && (
+          <div className="mt-auto flex items-center justify-end gap-2 border-t border-borde pt-4">
+            {userActionPermissions.canToggleStatus && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => handleToggleStatus(user.id, user.activo)}
+                className={user.activo ? "text-tenue hover:bg-red-500/15 hover:text-peligro" : "text-tenue hover:bg-green-500/15 hover:text-exito"}
+              >
+                {user.activo ? <UserX className="mr-1.5 h-4 w-4" /> : <UserCheck className="mr-1.5 h-4 w-4" />}
+                {user.activo ? "Desactivar" : "Activar"}
+              </Button>
+            )}
+            {userActionPermissions.canEdit && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => handleEdit(user.id)}
+                className="border-borde-fuerte text-suave hover:bg-superficie hover:text-foreground"
+              >
+                <Edit3 className="mr-1.5 h-4 w-4" /> Editar
+              </Button>
+            )}
+          </div>
+        )}
+      </li>
+    )
+  }
 
   // Loading state for initial permission check
   if (status === "loading" && isLoading) {
@@ -311,136 +348,72 @@ export default function ListarUsuariosPage() {
 
   return (
     <div className="min-h-screen">
-
-      {/* Main Content */}
       <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
-        <EncabezadoPagina titulo="Usuarios" volverA="/usuarios" textoVolver="Volver a Usuarios">
-          {userActionPermissions.canRegister && (
-            <Button
-              onClick={navigateToRegister}
-              style={{ backgroundColor: "var(--primary)", color: "var(--primary-foreground)" }}
-              className="flex items-center"
-            >
-              <PlusCircle className="w-5 h-5 mr-2" /> Registrar usuario
-            </Button>
-          )}
-        </EncabezadoPagina>
+        <EncabezadoPagina
+          titulo="Usuarios"
+          descripcion="Las cuentas del sistema, con su perfil y su estado."
+          volverA="/usuarios"
+          textoVolver="Volver a Usuarios"
+        />
 
-        <div className="mb-6 flex items-center bg-background p-3 rounded-lg shadow">
-          <Search className="text-tenue mr-3 w-5 h-5" />
-          <Input
-            type="text"
-            placeholder="Buscar por nombre, email, DNI, perfil, especialidad u obra social..."
-            value={searchTerm}
-            onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchTerm(e.target.value)}
-            className="w-full bg-transparent text-foreground border-none focus:ring-0 placeholder-gray-400"
-          />
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative w-full sm:max-w-md">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tenue" />
+            <Input
+              type="text"
+              placeholder="Buscar por nombre, email, DNI, especialidad u obra social..."
+              value={searchTerm}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchTerm(e.target.value)}
+              className="border-borde-fuerte bg-superficie pl-9 text-foreground"
+            />
+          </div>
+          {!isLoading && !error && (
+            <span className="text-sm text-tenue">
+              {visibles.length === usuarios.length
+                ? `${usuarios.length} ${usuarios.length === 1 ? "usuario" : "usuarios"}`
+                : `${visibles.length} de ${usuarios.length} usuarios`}
+            </span>
+          )}
         </div>
 
+        {!isLoading && !error && usuarios.length > 0 && (
+          <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filtrar por perfil">
+            {[["", "Todos", usuarios.length] as const, ...conteoPerfiles.map(([n, c]) => [n, n, c] as const)].map(([valor, texto, cantidad]) => {
+              const activo = filtroPerfil === valor
+              return (
+                <button
+                  key={texto}
+                  type="button"
+                  onClick={() => setFiltroPerfil(valor)}
+                  aria-pressed={activo}
+                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
+                    activo
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-borde bg-card text-suave hover:border-borde-fuerte hover:text-foreground"
+                  }`}
+                >
+                  {texto}
+                  <span className={`text-xs ${activo ? "opacity-80" : "text-tenue"}`}>{cantidad}</span>
+                </button>
+              )
+            })}
+          </div>
+        )}
+
         {isLoading && userActionPermissions.canView ? (
-          <div className="flex flex-col items-center justify-center min-h-screen p-4" style={{ backgroundColor: "var(--background)" }}>
-            <Loader2 className="h-16 w-16 animate-spin text-dorado mb-4" />
-            <TypographyP className="text-foreground">Cargando...</TypographyP>
+          <div className="flex items-center justify-center gap-2 py-16 text-suave">
+            <Loader2 className="h-5 w-5 animate-spin" /> Cargando usuarios...
           </div>
         ) : error ? (
-          <div className="text-center text-peligro py-10 bg-red-500/10 bg-opacity-30 p-4 rounded-md">
-            <AlertCircle className="w-8 h-8 mx-auto mb-2" /> {error}
+          <div className="rounded-2xl border border-red-500/40 bg-red-500/10 p-6 text-center text-peligro">
+            <AlertCircle className="mx-auto mb-2 h-8 w-8" /> {error}
           </div>
-        ) : !filteredUsers.length ? (
-          <div className="text-center text-tenue py-10 bg-background p-6 rounded-md">
-            No se encontraron usuarios que coincidan con la búsqueda o no hay usuarios registrados.
+        ) : !visibles.length ? (
+          <div className="rounded-2xl border border-borde bg-card p-10 text-center text-tenue">
+            {usuarios.length ? "Ningún usuario coincide con la búsqueda." : "No hay usuarios registrados."}
           </div>
         ) : (
-          <>
-            {/* Celular y tablet: una tarjeta por usuario */}
-            <ul className="space-y-3 lg:hidden">
-              {filteredUsers.map((user) => (
-                <li key={user.id} className="rounded-xl border border-borde p-4 shadow-sm" style={{ backgroundColor: "var(--card)" }}>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-base font-semibold text-foreground">{nombreDe(user)}</p>
-                      <p className="break-all text-sm text-suave">{user.email}</p>
-                    </div>
-                    {menuAcciones(user)}
-                  </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    {insigniasTipo(user)}
-                    {insigniaEstado(user.activo)}
-                  </div>
-                  <div className="mt-2">{funcionesDe(user)}</div>
-                  <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                    <dt className="text-tenue">DNI</dt>
-                    <dd className="text-texto-2">{user.persona?.dni || "—"}</dd>
-                    {user.psicologo && (
-                      <>
-                        <dt className="text-tenue">Especialidad</dt>
-                        <dd className="text-texto-2">{user.psicologo.especialidad || "—"}</dd>
-                        <dt className="text-tenue">Licencia</dt>
-                        <dd className="text-texto-2">{user.psicologo.numeroLicencia || "—"}</dd>
-                        <dt className="text-tenue">Obras sociales</dt>
-                        <dd className="text-texto-2">{nombresObrasSociales(user.psicologo.obrasSociales)}</dd>
-                      </>
-                    )}
-                    {user.paciente && (
-                      <>
-                        <dt className="text-tenue">Obra social</dt>
-                        <dd className="text-texto-2">{user.paciente.obraSocial?.nombre || "Sin obra social"}</dd>
-                      </>
-                    )}
-                  </dl>
-                </li>
-              ))}
-            </ul>
-
-            {/* Computadora: tabla completa, sin desplazamiento lateral */}
-            <div className="hidden rounded-xl border border-borde shadow lg:block" style={{ backgroundColor: "var(--card)" }}>
-              <Table className="text-base">
-                <TableHeader>
-                  <TableRow className="border-b border-borde">
-                    <TableHead className="px-4 py-3 text-foreground font-semibold">Usuario</TableHead>
-                    <TableHead className="px-4 py-3 text-foreground font-semibold">DNI</TableHead>
-                    <TableHead className="px-4 py-3 text-foreground font-semibold">Perfil y funciones</TableHead>
-                    <TableHead className="px-4 py-3 text-foreground font-semibold">Especialidad / Obra social</TableHead>
-                    <TableHead className="px-4 py-3 text-foreground font-semibold">Estado</TableHead>
-                    <TableHead className="px-4 py-3 text-foreground font-semibold text-right">Acciones</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredUsers.map((user) => (
-                    <TableRow key={user.id} className="border-b border-borde hover:bg-background transition-colors">
-                      <TableCell className="px-4 py-3 whitespace-normal">
-                        <p className="font-medium text-foreground">{nombreDe(user)}</p>
-                        <p className="text-sm text-suave break-all">{user.email}</p>
-                      </TableCell>
-                      <TableCell className="px-4 py-3 text-suave">{user.persona?.dni || "—"}</TableCell>
-                      <TableCell className="px-4 py-3 whitespace-normal max-w-xs">
-                        <div className="flex flex-wrap gap-1">{insigniasTipo(user)}</div>
-                        <div className="mt-1">{funcionesDe(user)}</div>
-                      </TableCell>
-                      <TableCell className="px-4 py-3 whitespace-normal">
-                        {user.psicologo && (
-                          <>
-                            <p className="text-texto-2">{user.psicologo.especialidad || "—"}</p>
-                            <p className="text-sm text-tenue">Licencia {user.psicologo.numeroLicencia || "—"}</p>
-                            <p className="text-sm text-tenue">Trabaja con: {nombresObrasSociales(user.psicologo.obrasSociales)}</p>
-                          </>
-                        )}
-                        {user.paciente && (
-                          <p className="text-texto-2">
-                            {user.psicologo && <span className="text-sm text-tenue">Obra social: </span>}
-                            {user.paciente.obraSocial?.nombre || "Sin obra social"}
-                          </p>
-                        )}
-                        {!user.psicologo && !user.paciente && <span className="text-tenue">—</span>}
-                      </TableCell>
-                      <TableCell className="px-4 py-3">{insigniaEstado(user.activo)}</TableCell>
-                      <TableCell className="px-4 py-3 text-right">{menuAcciones(user)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </>
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">{visibles.map(tarjetaUsuario)}</ul>
         )}
       </main>
     </div>
