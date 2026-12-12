@@ -6,7 +6,7 @@
 
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, CheckCircle2, Download, Flag, Loader2, Lock, NotebookPen, Save } from "lucide-react";
+import { AlertCircle, CheckCircle2, Download, Loader2, Lock, NotebookPen, Save } from "lucide-react";
 import EncabezadoPagina from "@/components/sistema/EncabezadoPagina";
 import SeccionDerivaciones from "@/components/derivaciones/SeccionDerivaciones";
 import SeccionTests from "@/components/tests/SeccionTests";
@@ -206,12 +206,6 @@ export default function HistoriaClinicaPage({ params }: { params: Promise<{ id: 
   const tieneHistoria = Boolean(datos.historia);
   const edad = paciente.fechaNacimiento ? edadEn(paciente.fechaNacimiento) : null;
 
-  // Baja hasta el apartado 4 y deja el cursor en la fecha de cierre
-  const irAlCierre = () => {
-    document.getElementById("cierre")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    document.getElementById("fechaCierre")?.focus({ preventScroll: true });
-  };
-
   return (
     <div className="min-h-screen">
       <main className="mx-auto w-full max-w-4xl px-6 py-10">
@@ -221,16 +215,6 @@ export default function HistoriaClinicaPage({ params }: { params: Promise<{ id: 
           volverA="/informes/historias"
           textoVolver="Volver a Historias clínicas"
         >
-          {tieneHistoria && !datos.historia?.fechaCierre && (
-            <Button
-              variant="outline"
-              className="border-dorado text-dorado hover:bg-primary hover:text-primary-foreground"
-              onClick={irAlCierre}
-            >
-              <Flag className="mr-2 h-4 w-4" />
-              Cerrar tratamiento
-            </Button>
-          )}
           {tieneHistoria && (
             <Button asChild className="bg-primary text-primary-foreground hover:bg-opacity-80">
               <a href={`/api/historias-clinicas/${id}/pdf`}>
