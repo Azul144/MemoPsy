@@ -109,7 +109,7 @@ export default function CarpetasPage() {
                       </span>
                       <div className="min-w-0">
                         <p className="truncate text-lg font-semibold text-crema">
-                          {c.apellido}, {c.nombre}
+                          {c.nombre} {c.apellido}
                         </p>
                         <p className="text-sm text-tenue">{c.obraSocial ?? "Sin obra social"}</p>
                       </div>

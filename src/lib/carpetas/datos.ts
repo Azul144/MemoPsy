@@ -56,7 +56,13 @@ export async function listarCarpetas(ds: DataSource, psicologoId: string): Promi
   const turnosDe = new Map(turnos.map((t) => [String(t.pacienteId), t]));
   const notasDe = new Map(notas.map((n) => [String(n.pacienteId), n]));
 
-  return pacientes.map((p) => {
+  // Orden alfabético por nombre y después por apellido (con tildes y sin distinguir mayúsculas)
+  const orden = new Intl.Collator("es", { sensitivity: "base" });
+  const ordenados = [...pacientes].sort(
+    (a, b) => orden.compare(a.nombre, b.nombre) || orden.compare(a.apellido, b.apellido),
+  );
+
+  return ordenados.map((p) => {
     const t = turnosDe.get(p.pacienteId);
     const n = notasDe.get(p.pacienteId);
     return {
