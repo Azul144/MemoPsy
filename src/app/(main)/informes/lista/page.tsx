@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from "@/components/ui/badge";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { TypographyH1, TypographyP, TypographySmall } from '@/components/ui/typography';
-import { Brain, Search, Edit, Eye, FileText as MainModuleIcon, User, Loader2, AlertTriangle, XCircle, Lock, Unlock, PlusCircle, UserCheck } from "lucide-react"
+import { Brain, Search, Edit, Eye, FileText as MainModuleIcon, User, Loader2, AlertTriangle, XCircle, Lock, Unlock, PlusCircle, UserCheck, Tag } from "lucide-react"
 import { cn } from "@/lib/utils";
 
 // Interfaces
@@ -680,138 +680,122 @@ function ListaInformes() {
         {userRoles.isPsicologo && (
           <div className="mb-8">
             <Card className="mb-6" style={{ backgroundColor: "var(--card)", borderColor: "var(--borde)" }}>
-              <CardHeader>
-                <CardTitle className="text-foreground flex items-center">
-                  <Brain className="w-6 h-6 mr-2 text-dorado" />
-                  Vista del Psicólogo
-                </CardTitle>
-                <CardDescription className="text-tenue">
-                  Notas creadas por vos para tus pacientes
-                </CardDescription>
+              <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4 space-y-0">
+                <div>
+                  <CardTitle className="text-foreground flex items-center">
+                    <Brain className="w-6 h-6 mr-2 text-dorado" />
+                    Vista del Psicólogo
+                  </CardTitle>
+                  <CardDescription className="mt-1 text-tenue">
+                    Notas creadas por vos para tus pacientes
+                  </CardDescription>
+                </div>
+                <Button
+                  onClick={() => router.push('/informes/registrar')}
+                  className="bg-primary !text-primary-foreground hover:bg-primary/90"
+                >
+                  <PlusCircle className="w-4 h-4 mr-2" />
+                  Nueva nota
+                </Button>
               </CardHeader>
               <CardContent>
-                {/* Patient Filter */}
-                <div className="mb-6">
-                  <Label htmlFor="paciente-filter" className="text-suave mb-2 block">
-                    Filtrar por Paciente
-                  </Label>
-                  <div className="flex gap-2">
-                    <div className="relative flex-1" ref={pacienteSearchPopoverRef}>
-                      <Input
-                        id="paciente-filter"
-                        value={pacienteSearchInput}
-                        onChange={(e) => {
-                          setPacienteSearchInput(e.target.value);
-                          setIsPacienteSearchPopoverOpen(true);
-                        }}
-                        placeholder="Buscar paciente por nombre..."
-                        className="bg-background border-borde-fuerte text-foreground placeholder-gray-400"
-                        onFocus={() => setIsPacienteSearchPopoverOpen(true)}
-                      />
-                      
-                      {isPacienteSearchPopoverOpen && (pacienteSearchResults.length > 0 || isPacienteSearchLoading) && (
-                        <div className="absolute z-10 w-full mt-1 bg-card border border-borde-fuerte rounded-md shadow-lg max-h-48 overflow-y-auto">
-                          {isPacienteSearchLoading ? (
-                            <div className="p-3 text-center">
-                              <Loader2 className="h-4 w-4 animate-spin text-dorado mx-auto" />
-                            </div>
-                          ) : (
-                            pacienteSearchResults.map((paciente) => (
-                              <button
-                                key={paciente.id}
-                                onClick={() => handlePacienteFilterSelect(paciente)}
-                                className="w-full px-3 py-2 text-left hover:bg-superficie text-foreground text-sm"
-                              >
-                                <div className="flex items-center">
-                                  <User className="w-4 h-4 mr-2 text-dorado" />
-                                  <div>
-                                    <div className="font-medium">{paciente.nombreCompleto}</div>
-                                    {paciente.persona?.dni && (
-                                      <div className="text-sm text-tenue">DNI: {paciente.persona.dni}</div>
-                                    )}
+                {/* Filtros: paciente y etiqueta (RF 2.1) en una sola fila */}
+                <div className="mb-5 rounded-xl border border-borde bg-background/40 p-4">
+                  <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
+                    <div>
+                      <Label htmlFor="paciente-filter" className="mb-1.5 block text-sm text-suave">Paciente</Label>
+                      <div className="relative" ref={pacienteSearchPopoverRef}>
+                        <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tenue" />
+                        <Input
+                          id="paciente-filter"
+                          value={pacienteSearchInput}
+                          onChange={(e) => {
+                            setPacienteSearchInput(e.target.value);
+                            setIsPacienteSearchPopoverOpen(true);
+                          }}
+                          onKeyDown={(e) => { if (e.key === 'Enter') handleApplyGeneralSearch(); }}
+                          placeholder="Nombre del paciente"
+                          className="pl-9 bg-background border-borde-fuerte text-foreground placeholder-gray-400"
+                          onFocus={() => setIsPacienteSearchPopoverOpen(true)}
+                        />
+                        {isPacienteSearchPopoverOpen && (pacienteSearchResults.length > 0 || isPacienteSearchLoading) && (
+                          <div className="absolute z-10 w-full mt-1 bg-card border border-borde-fuerte rounded-md shadow-lg max-h-48 overflow-y-auto">
+                            {isPacienteSearchLoading ? (
+                              <div className="p-3 text-center">
+                                <Loader2 className="h-4 w-4 animate-spin text-dorado mx-auto" />
+                              </div>
+                            ) : (
+                              pacienteSearchResults.map((paciente) => (
+                                <button
+                                  key={paciente.id}
+                                  onClick={() => handlePacienteFilterSelect(paciente)}
+                                  className="w-full px-3 py-2 text-left hover:bg-superficie text-foreground text-sm"
+                                >
+                                  <div className="flex items-center">
+                                    <User className="w-4 h-4 mr-2 text-dorado" />
+                                    <div>
+                                      <div className="font-medium">{paciente.nombreCompleto}</div>
+                                      {paciente.persona?.dni && (
+                                        <div className="text-sm text-tenue">DNI: {paciente.persona.dni}</div>
+                                      )}
+                                    </div>
                                   </div>
-                                </div>
-                              </button>
-                            ))
-                          )}
-                        </div>
+                                </button>
+                              ))
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <div>
+                      <Label htmlFor="etiqueta-filter" className="mb-1.5 block text-sm text-suave">Etiqueta</Label>
+                      <div className="relative">
+                        <Tag className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tenue" />
+                        <Input
+                          id="etiqueta-filter"
+                          value={etiquetaInput}
+                          onChange={(e) => setEtiquetaInput(e.target.value)}
+                          onKeyDown={(e) => { if (e.key === 'Enter') handleApplyGeneralSearch(); }}
+                          placeholder="Ej.: ansiedad, seguimiento"
+                          className="pl-9 bg-background border-borde-fuerte text-foreground placeholder-gray-400"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button onClick={handleApplyGeneralSearch} className="bg-primary text-primary-foreground hover:bg-opacity-80">
+                        <Search className="w-4 h-4 mr-2" />
+                        Buscar
+                      </Button>
+                      {(selectedPacienteFilterPsicologo || filtersPsicologo.pacienteQuery || filtersPsicologo.etiquetaQuery) && (
+                        <Button onClick={clearPacienteFilter} variant="ghost" className="text-suave hover:text-peligro">
+                          <XCircle className="w-4 h-4 mr-2" />
+                          Limpiar
+                        </Button>
                       )}
                     </div>
-                    
-                    <Button
-                      onClick={handleApplyGeneralSearch}
-                      aria-label="Buscar por paciente"
-                      className="bg-primary text-primary-foreground hover:bg-opacity-80"
-                    >
-                      <Search className="w-4 h-4" />
-                    </Button>
-                    
-                    {(selectedPacienteFilterPsicologo || filtersPsicologo.pacienteQuery || filtersPsicologo.etiquetaQuery) && (
-                      <Button
-                        onClick={clearPacienteFilter}
-                        variant="outline"
-                        className="border-red-500 text-peligro hover:bg-red-500 hover:text-[#ffffff]"
-                      >
-                        <XCircle className="w-4 h-4" />
-                      </Button>
-                    )}
-                  </div>
-                  
-                  {/* Filtro por etiqueta (RF 2.1) */}
-                  <div className="mt-4">
-                    <Label htmlFor="etiqueta-filter" className="text-suave mb-2 block">
-                      Filtrar por Etiqueta
-                    </Label>
-                    <div className="flex gap-2">
-                      <Input
-                        id="etiqueta-filter"
-                        value={etiquetaInput}
-                        onChange={(e) => setEtiquetaInput(e.target.value)}
-                        onKeyDown={(e) => { if (e.key === 'Enter') handleApplyGeneralSearch(); }}
-                        placeholder="Ej: ansiedad, seguimiento..."
-                        className="flex-1 bg-background border-borde-fuerte text-foreground placeholder-gray-400"
-                      />
-                      <Button
-                        onClick={handleApplyGeneralSearch}
-                        aria-label="Buscar por etiqueta"
-                        className="bg-primary text-primary-foreground hover:bg-opacity-80"
-                      >
-                        <Search className="w-4 h-4" />
-                      </Button>
-                    </div>
                   </div>
 
-                  {selectedPacienteFilterPsicologo && (
-                    <div className="mt-2">
-                      <Badge className="bg-primary text-primary-foreground">
-                        <UserCheck className="w-3 h-3 mr-1" />
-                        Filtrando por: {selectedPacienteFilterPsicologo.nombreCompleto}
-                      </Badge>
-                    </div>
-                  )}
-                  {filtersPsicologo.etiquetaQuery && (
-                    <div className="mt-2">
-                      <Badge className="bg-primary text-primary-foreground">
-                        Etiqueta: {filtersPsicologo.etiquetaQuery}
-                      </Badge>
+                  {(selectedPacienteFilterPsicologo || filtersPsicologo.etiquetaQuery) && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {selectedPacienteFilterPsicologo && (
+                        <Badge className="bg-primary text-primary-foreground">
+                          <UserCheck className="w-3 h-3 mr-1" />
+                          Paciente: {selectedPacienteFilterPsicologo.nombreCompleto}
+                        </Badge>
+                      )}
+                      {filtersPsicologo.etiquetaQuery && (
+                        <Badge className="bg-primary text-primary-foreground">
+                          <Tag className="w-3 h-3 mr-1" />
+                          Etiqueta: {filtersPsicologo.etiquetaQuery}
+                        </Badge>
+                      )}
                     </div>
                   )}
                 </div>
 
-                {/* Results Summary */}
-                <div className="mb-4 flex items-center justify-between">
-                  <TypographyP className="text-suave">
-                    {paginationPsicologo.totalItems} {paginationPsicologo.totalItems === 1 ? "nota encontrada" : "notas encontradas"}
-                  </TypographyP>
-                  
-                  <Button
-                    onClick={() => router.push('/informes/registrar')}
-                    className="bg-primary !text-primary-foreground text-foreground hover:bg-primary/90"
-                  >
-                    <PlusCircle className="w-4 h-4 mr-2" />
-                    Nueva nota
-                  </Button>
-                </div>
+                <p className="mb-3 text-sm text-tenue">
+                  {paginationPsicologo.totalItems} {paginationPsicologo.totalItems === 1 ? "nota encontrada" : "notas encontradas"}
+                </p>
 
                 {/* Informes Table */}
                 {renderInformesTable(informesPsicologo, isLoadingPsicologo, errorPsicologo, 'psicologo')}
