@@ -11,7 +11,7 @@
 
 import Link from "next/link";
 import { type Dispatch, type SetStateAction, useEffect, useMemo, useState } from "react";
-import { ClipboardList, FileText, Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
+import { ArrowRight, ClipboardList, FileText, Info, Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import DictadoVoz from "@/components/sistema/DictadoVoz";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { avisoError, avisoExito } from "@/lib/avisos";
 import {
+  AYUDA_UNIDAD,
   CATALOGO_TESTS,
   CODIGO_OTRO,
   NOMBRE_UNIDAD,
@@ -33,6 +34,11 @@ import {
 
 const estiloCampo = "bg-background text-foreground border-borde-fuerte focus:border-dorado";
 const fechaDia = (f: string) => f.slice(0, 10).split("-").reverse().join("/");
+const diaDeNota = (f: string) =>
+  new Date(f).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Argentina/Buenos_Aires" });
+// Unidades distintas de una lista de resultados, en el orden en que aparecen
+const unidadesDe = (rs: Pick<ResultadoTest, "unidad">[]) => [...new Set(rs.map((r) => r.unidad))];
+const unidadConMayuscula = (u: Unidad) => NOMBRE_UNIDAD[u].charAt(0).toUpperCase() + NOMBRE_UNIDAD[u].slice(1);
 const sumarDictado = (actual: string, texto: string) => (actual ? `${actual}${/\s$/.test(actual) ? "" : " "}${texto}` : texto);
 
 // El mismo test: mismo código y, si es «Otro», mismo nombre
@@ -86,8 +92,16 @@ const comoTest = (f: DatosFormularioTest, id: string): TestAplicado => {
 // Historia clínica y carpeta: solo lectura
 // ---------------------------------------------------------------------------------------------------------
 
+interface NotaDelPaciente {
+  id: string;
+  titulo: string;
+  fechaCreacion: string;
+}
+
 export default function SeccionTests({ pacienteId, numero }: { pacienteId: string; numero?: number }) {
   const [tests, setTests] = useState<TestAplicado[] | null>(null);
+  const [notas, setNotas] = useState<NotaDelPaciente[] | null>(null);
+  const [notaElegida, setNotaElegida] = useState("");
 
   useEffect(() => {
     fetch(`/api/tests?paciente=${pacienteId}`)
@@ -100,6 +114,15 @@ export default function SeccionTests({ pacienteId, numero }: { pacienteId: strin
         avisoError(e.message);
         setTests([]);
       });
+    // Notas del paciente (de la más nueva a la más vieja), para ir a la de una sesión y cargarle un test
+    fetch(`/api/informes?pacienteId=${pacienteId}&limit=100&sortBy=fechaCreacion&sortOrder=DESC`)
+      .then((r) => (r.ok ? r.json() : { data: [] }))
+      .then((d) => {
+        const lista: NotaDelPaciente[] = (d.data ?? []).map((n: NotaDelPaciente) => ({ id: String(n.id), titulo: n.titulo, fechaCreacion: n.fechaCreacion }));
+        setNotas(lista);
+        setNotaElegida(lista[0]?.id ?? "");
+      })
+      .catch(() => setNotas([]));
   }, [pacienteId]);
 
   return (
@@ -108,8 +131,52 @@ export default function SeccionTests({ pacienteId, numero }: { pacienteId: strin
         {numero ? `${numero}. ` : ""}Tests aplicados
       </h2>
       <p className="mt-1 text-sm text-tenue">
-        Los tests se cargan en la nota clínica de la sesión en que los tomaste; acá los ves todos juntos. Solo los ves vos.
+        {tests && tests.length > 0 ? `${tests.length} ${tests.length === 1 ? "test" : "tests"} en total · ` : ""}Solo los ves vos.
       </p>
+
+      {/* Dónde se cargan: el test vive en la nota de la sesión; acá solo se juntan */}
+      <div className="mt-4 rounded-xl border border-exito/40 bg-exito/10 p-4 text-sm">
+        <p className="flex items-center gap-2 font-medium text-foreground">
+          <Info className="h-4 w-4 shrink-0 text-exito" /> ¿Dónde se cargan los tests?
+        </p>
+        <ol className="mt-2 space-y-1.5 text-suave">
+          {[
+            "Cada test se guarda en la nota clínica de la sesión en que lo tomaste, en papel o en línea.",
+            "Si la sesión ya pasó, abrí su nota y agregalo abajo, en «Tests de esta sesión».",
+            "Acá los ves todos juntos, comparados con la vez anterior.",
+          ].map((paso, i) => (
+            <li key={i} className="flex items-start gap-2">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-dorado text-xs font-semibold text-primary-foreground">{i + 1}</span>
+              <span>{paso}</span>
+            </li>
+          ))}
+        </ol>
+        {notas === null ? null : notas.length > 0 ? (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <label htmlFor="tests-nota" className="text-tenue">Agregar un test a la sesión del</label>
+            <select
+              id="tests-nota"
+              value={notaElegida}
+              onChange={(e) => setNotaElegida(e.target.value)}
+              className={`h-9 max-w-full rounded-md border px-2 text-sm ${estiloCampo}`}
+            >
+              {notas.map((n) => (
+                <option key={n.id} value={n.id}>{diaDeNota(n.fechaCreacion)} · {n.titulo}</option>
+              ))}
+            </select>
+            <Button asChild variant="outline" size="sm" className="rounded-full border-dorado text-dorado hover:bg-primary hover:text-primary-foreground">
+              <Link href={`/informes/detalle/${notaElegida}#tests-de-nota`}>
+                Ir a esa nota <ArrowRight className="ml-1 h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
+        ) : (
+          <p className="mt-3 text-tenue">
+            Todavía no hay notas de este paciente. El test lo cargás al{" "}
+            <Link href="/informes/registrar" className="text-dorado hover:underline">registrar la nota de la sesión</Link>.
+          </p>
+        )}
+      </div>
 
       <div className="mt-5 space-y-4">
         {tests === null ? (
@@ -117,10 +184,7 @@ export default function SeccionTests({ pacienteId, numero }: { pacienteId: strin
             <Loader2 className="h-4 w-4 animate-spin" /> Cargando tests…
           </p>
         ) : tests.length === 0 ? (
-          <p className="text-sm text-tenue">
-            Todavía no cargaste ningún test de este paciente. Lo hacés al{" "}
-            <Link href="/informes/registrar" className="text-dorado hover:underline">registrar la nota de la sesión</Link>.
-          </p>
+          <p className="text-sm text-tenue">Todavía no cargaste ningún test de este paciente.</p>
         ) : (
           tests.map((t, i) => (
             <TarjetaTest
@@ -228,6 +292,14 @@ export function TestsDeNota({ informeId, pacienteId }: { informeId: string; paci
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [informeId]);
 
+  // Si se llegó desde «Ir a esa nota» (historia o carpeta), bajar hasta acá cuando los tests ya cargaron
+  const yaCargo = tests !== null;
+  useEffect(() => {
+    if (yaCargo && window.location.hash === "#tests-de-nota") {
+      document.getElementById("tests-de-nota")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [yaCargo]);
+
   // Sin tests y con varios pacientes en la nota no hay nada que mostrar
   if (tests !== null && tests.length === 0 && !pacienteId) return null;
 
@@ -260,8 +332,11 @@ export function TestsDeNota({ informeId, pacienteId }: { informeId: string; paci
   };
 
   return (
-    <div className="space-y-3">
-      <Label className="text-lg font-medium text-texto-2">Tests de esta sesión</Label>
+    <div id="tests-de-nota" className="scroll-mt-24 space-y-3">
+      <div>
+        <Label className="text-lg font-medium text-texto-2">Tests de esta sesión</Label>
+        <p className="text-sm text-tenue">Los que le tomaste en esta sesión, en papel o en línea. Quedan con la fecha de la nota y los ves también en la historia clínica.</p>
+      </div>
       {tests === null ? (
         <p className="flex items-center gap-2 text-sm text-tenue">
           <Loader2 className="h-4 w-4 animate-spin" /> Cargando tests…
@@ -392,7 +467,8 @@ function CamposTest({
         {delCatalogo && (
           <p className="text-sm text-suave">
             <span className="text-tenue">Qué evalúa: </span>
-            {delCatalogo.evalua}
+            {delCatalogo.evalua} <span className="text-tenue">Se informa en </span>
+            <span className="text-dorado">{NOMBRE_UNIDAD[delCatalogo.unidad]}</span>.
           </p>
         )}
       </div>
@@ -473,6 +549,16 @@ function CamposTest({
                 </li>
               ))}
             </ul>
+          )}
+          {/* Qué quiere decir cada unidad elegida (cambia al elegir otra) */}
+          {form.resultados.length > 0 && (
+            <div className="space-y-1 border-l-[3px] border-dorado bg-card px-3 py-2 text-sm text-suave">
+              {unidadesDe(form.resultados).map((u) => (
+                <p key={u}>
+                  <span className="font-medium text-foreground">{unidadConMayuscula(u)}</span>: {AYUDA_UNIDAD[u]}
+                </p>
+              ))}
+            </div>
           )}
           <Button type="button" variant="ghost" size="sm" onClick={agregarArea} className="text-suave">
             <Plus className="mr-2 h-4 w-4" />
@@ -591,6 +677,16 @@ function TarjetaTest({
             );
           })}
         </ul>
+      )}
+
+      {conNota && t.resultados.length > 0 && (
+        <div className="mt-3 space-y-0.5 text-xs text-tenue">
+          {unidadesDe(t.resultados).map((u) => (
+            <p key={u}>
+              {unidadConMayuscula(u)}: {AYUDA_UNIDAD[u]}
+            </p>
+          ))}
+        </div>
       )}
 
       {t.interpretacion && (

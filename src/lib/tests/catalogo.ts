@@ -17,6 +17,16 @@ export const NOMBRE_UNIDAD: Record<Unidad, string> = {
   CI: "CI",
 };
 
+// Qué quiere decir cada unidad, en una línea, para el psicólogo que carga o lee el resultado
+export const AYUDA_UNIDAD: Record<Unidad, string> = {
+  "%": "qué parte del máximo sacó. Ej.: Ansiedad 70 %.",
+  puntos: "el puntaje que sumaste en la hoja (puntaje directo). Ej.: MMSE 27 de 30.",
+  percentil: "su lugar frente a gente de su edad. 80 = le fue mejor que al 80 %.",
+  "puntaje T": "50 es el promedio; desde 65 suele indicar algo para mirar. Lo usan el SCL-90-R y el MMPI.",
+  decatipo: "del 1 al 10, el promedio es 5,5. Lo usa el 16PF.",
+  CI: "cociente intelectual: 100 es el promedio. Lo dan el WAIS y el WISC.",
+};
+
 export interface TestDelCatalogo {
   codigo: string;
   nombre: string;
