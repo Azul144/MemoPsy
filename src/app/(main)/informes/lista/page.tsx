@@ -81,13 +81,11 @@ function ListaInformes() {
     totalItems: 0,
   });
   
-  const [filtersPsicologo, setFiltersPsicologo] = useState<{ pacienteQuery: string; etiquetaQuery: string; palabraQuery: string }>({
+  const [filtersPsicologo, setFiltersPsicologo] = useState<{ pacienteQuery: string; etiquetaQuery: string }>({
     pacienteQuery: searchParams.get('psicologoPacienteSearch') || '',
     etiquetaQuery: searchParams.get('psicologoEtiqueta') || '',
-    palabraQuery: searchParams.get('psicologoPalabra') || '',
   });
   const [etiquetaInput, setEtiquetaInput] = useState(searchParams.get('psicologoEtiqueta') || '');
-  const [palabraInput, setPalabraInput] = useState(searchParams.get('psicologoPalabra') || '');
   
   const [selectedPacienteFilterPsicologo, setSelectedPacienteFilterPsicologo] = useState<PacienteInfo | null>(null);
   
@@ -197,9 +195,6 @@ function ListaInformes() {
       }
 
       params.delete('psicologoPalabra');
-      if (filtersPsicologo.palabraQuery) {
-          params.set('psicologoPalabra', filtersPsicologo.palabraQuery);
-      }
     }
 
     // Update patient pagination
@@ -235,10 +230,6 @@ function ListaInformes() {
         params.append('etiqueta', filtersPsicologo.etiquetaQuery);
     }
 
-    if (filtersPsicologo.palabraQuery) {
-        params.append('palabra', filtersPsicologo.palabraQuery);
-    }
-
     try {
       const response = await fetch(`/api/informes?${params.toString()}`);
       if (!response.ok) {
@@ -259,7 +250,7 @@ function ListaInformes() {
     } 
     finally { setIsLoadingPsicologo(false); }
   }, [status, hasPermissionToViewPage, paginationPsicologo.currentPage, paginationPsicologo.limit, 
-      sortingPsicologo, filtersPsicologo.pacienteQuery, filtersPsicologo.etiquetaQuery, filtersPsicologo.palabraQuery, userRoles.isPsicologo, selectedPacienteFilterPsicologo]);
+      sortingPsicologo, filtersPsicologo.pacienteQuery, filtersPsicologo.etiquetaQuery, userRoles.isPsicologo, selectedPacienteFilterPsicologo]);
 
   const fetchInformesPaciente = useCallback(async () => {
     if (status !== 'authenticated' || !hasPermissionToViewPage || !userRoles.isPaciente) return;
@@ -401,15 +392,14 @@ function ListaInformes() {
   const clearPacienteFilter = () => {
     setSelectedPacienteFilterPsicologo(null);
     setPacienteSearchInput('');
-    setFiltersPsicologo({ pacienteQuery: '', etiquetaQuery: '', palabraQuery: '' });
+    setFiltersPsicologo({ pacienteQuery: '', etiquetaQuery: '' });
     setEtiquetaInput('');
-    setPalabraInput('');
     setPaginationPsicologo(prev => ({ ...prev, currentPage: 1 }));
   };
 
   const handleApplyGeneralSearch = () => {
     setSelectedPacienteFilterPsicologo(null);
-    setFiltersPsicologo({ pacienteQuery: pacienteSearchInput, etiquetaQuery: etiquetaInput.trim(), palabraQuery: palabraInput.trim() });
+    setFiltersPsicologo({ pacienteQuery: pacienteSearchInput, etiquetaQuery: etiquetaInput.trim() });
     setPaginationPsicologo(prev => ({ ...prev, currentPage: 1 }));
   }
 
@@ -755,7 +745,7 @@ function ListaInformes() {
                       <Search className="w-4 h-4" />
                     </Button>
                     
-                    {(selectedPacienteFilterPsicologo || filtersPsicologo.pacienteQuery || filtersPsicologo.etiquetaQuery || filtersPsicologo.palabraQuery) && (
+                    {(selectedPacienteFilterPsicologo || filtersPsicologo.pacienteQuery || filtersPsicologo.etiquetaQuery) && (
                       <Button
                         onClick={clearPacienteFilter}
                         variant="outline"
@@ -781,21 +771,6 @@ function ListaInformes() {
                     />
                   </div>
 
-                  {/* Búsqueda por palabra clave (RF 2.1): en el título, el texto y las etiquetas */}
-                  <div className="mt-4">
-                    <Label htmlFor="palabra-filter" className="text-suave mb-2 block">
-                      Buscar por palabra clave
-                    </Label>
-                    <Input
-                      id="palabra-filter"
-                      value={palabraInput}
-                      onChange={(e) => setPalabraInput(e.target.value)}
-                      onKeyDown={(e) => { if (e.key === 'Enter') handleApplyGeneralSearch(); }}
-                      placeholder="Busca en el título y el texto de la nota..."
-                      className="bg-background border-borde-fuerte text-foreground placeholder-gray-400"
-                    />
-                  </div>
-
                   {selectedPacienteFilterPsicologo && (
                     <div className="mt-2">
                       <Badge className="bg-primary text-primary-foreground">
@@ -808,13 +783,6 @@ function ListaInformes() {
                     <div className="mt-2">
                       <Badge className="bg-primary text-primary-foreground">
                         Etiqueta: {filtersPsicologo.etiquetaQuery}
-                      </Badge>
-                    </div>
-                  )}
-                  {filtersPsicologo.palabraQuery && (
-                    <div className="mt-2">
-                      <Badge className="bg-primary text-primary-foreground">
-                        Palabra clave: {filtersPsicologo.palabraQuery}
                       </Badge>
                     </div>
                   )}
