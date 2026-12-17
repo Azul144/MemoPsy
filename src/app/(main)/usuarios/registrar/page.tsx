@@ -28,7 +28,6 @@ import RequisitosPassword from "@/components/acceso/RequisitosPassword"
 import { validarPassword } from "@/lib/validaciones/password"
 
 // Remover esta línea:
-// const OBRAS_SOCIALES_MOCK: ObraSocial[] = [...]
 
 interface FormData {
   email: string

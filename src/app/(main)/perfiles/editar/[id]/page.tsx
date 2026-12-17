@@ -238,7 +238,6 @@ export default function EditarPerfilPage() { // Renamed component
         throw new Error(errorData.message || "Error al actualizar el perfil.") // Updated message
       }
 
-      // const result = await response.json(); // Not using result directly
       await response.json(); // Process the response
       setSuccess(
         `Perfil "${perfilDataToSend.nombre}" actualizado exitosamente.`, // Updated message

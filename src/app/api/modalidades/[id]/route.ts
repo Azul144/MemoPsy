@@ -1,7 +1,7 @@
 // src/app/api/modalidades/[id]/route.ts
 import { NextRequest } from 'next/server';
 import { conAuditoria } from "@/lib/auditoria/con-auditoria"
-import { ModalidadController } from '@/lib/controllers/modalidad.controller'; // Adjust path if needed
+import { ModalidadController } from '@/lib/controllers/modalidad.controller';
 
 export async function GET(
   request: NextRequest,

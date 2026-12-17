@@ -1,7 +1,7 @@
 // src/app/api/obras-sociales/[id]/route.ts
 import { NextRequest } from 'next/server';
 import { conAuditoria } from "@/lib/auditoria/con-auditoria"
-import { ObraSocialController } from '@/lib/controllers/obra-social.controller'; // Adjust path if needed
+import { ObraSocialController } from '@/lib/controllers/obra-social.controller';
 
 export async function GET(
   request: NextRequest,

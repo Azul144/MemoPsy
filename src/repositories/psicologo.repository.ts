@@ -2,7 +2,6 @@
 import { Repository, DataSource } from 'typeorm';
 import { PsicologoEntity } from '../entities/psicologo.entity';
 import { PsicologoQueryDto } from '../dto/psicologo.dto';
-//import { AppDataSource } from '../lib/database';
 
 export class PsicologoRepository {
     private repository: Repository<PsicologoEntity>;

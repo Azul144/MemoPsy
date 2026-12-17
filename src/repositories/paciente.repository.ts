@@ -244,9 +244,6 @@ export class PacienteRepository {
   async findRecentPacientes(limit: number = 10): Promise<PacienteEntity[]> {
     return await this.repository.find({
       relations: ['persona', 'obraSocial'],
-      //order: {
-      //  createdAt: 'DESC'
-      //},
       take: limit
     });
   }

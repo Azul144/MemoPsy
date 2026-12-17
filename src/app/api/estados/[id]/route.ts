@@ -1,7 +1,7 @@
 // src/app/api/estados/[id]/route.ts
 import { NextRequest } from 'next/server';
 import { conAuditoria } from "@/lib/auditoria/con-auditoria"
-import { EstadoController } from '@/lib/controllers/estado.controller'; // Adjust path if needed
+import { EstadoController } from '@/lib/controllers/estado.controller';
 
 export async function GET(
   request: NextRequest,

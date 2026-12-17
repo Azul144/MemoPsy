@@ -1,7 +1,7 @@
 // src/app/api/sesiones/[id]/recordatorio/route.ts
 // RF 3.3 - El psicólogo (de sus turnos) o recepción (de todos) manda en el momento el recordatorio
 // del turno por email y por WhatsApp, con el botón "Recordatorio" de la agenda.
-import { conDetalleAuditoria, describirTurno, fechaHoraCorta } from "@/lib/auditoria/detalle"
+import { conDetalleAuditoria, describirTurno } from "@/lib/auditoria/detalle"
 import { type NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth/next"
 import { conAuditoria } from "@/lib/auditoria/con-auditoria"

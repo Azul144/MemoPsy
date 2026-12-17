@@ -1,7 +1,7 @@
 // src/app/api/modulos/route.ts
 import { NextRequest } from 'next/server';
 import { conAuditoria } from "@/lib/auditoria/con-auditoria"
-import { ModuloController } from '@/lib/controllers/modulo.controller'; // Adjust path if needed
+import { ModuloController } from '@/lib/controllers/modulo.controller';
 
 export async function GET() {
   return ModuloController.getAllModulos();

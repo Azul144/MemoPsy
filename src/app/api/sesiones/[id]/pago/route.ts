@@ -2,7 +2,7 @@
 // RF 3.5 - Registrar el estado de pago de una sesión.
 // Va aparte del PUT de la sesión porque el pago se suele cargar cuando la sesión
 // ya está Finalizada, y esas sesiones no se pueden editar.
-import { conDetalleAuditoria, describirTurno, fechaHoraCorta } from "@/lib/auditoria/detalle"
+import { conDetalleAuditoria, describirTurno } from "@/lib/auditoria/detalle"
 import { type NextRequest, NextResponse } from "next/server"
 import { conAuditoria } from "@/lib/auditoria/con-auditoria"
 import { getServerSession } from "next-auth/next"

@@ -401,7 +401,6 @@ export default function RegistrarInformePage() {
                       type="text"
                       placeholder="Buscar paciente por nombre, apellido o DNI..."
                       value={pacienteSearchQuery}
-                      //}}
                       onChange={(e) => {
                         setPacienteSearchQuery(e.target.value);
                         setIsPacientePopoverOpen(true);
@@ -415,7 +414,6 @@ export default function RegistrarInformePage() {
                             setIsPacientePopoverOpen(false);
                           }, 150);
                       }}
-                      //}}
                       className="bg-transparent border-0 text-foreground placeholder:text-tenue focus:ring-0 focus:outline-none p-0 w-full"
                     />
 

@@ -3,7 +3,7 @@ import { initializeDatabase } from "@/lib/database"
 import { nombrePaciente } from "@/lib/auditoria/detalle"
 import { NextRequest } from 'next/server';
 import { conAuditoria } from "@/lib/auditoria/con-auditoria"
-import { PacienteController } from '@/lib/controllers/paciente.controller'; // Adjust path if needed
+import { PacienteController } from '@/lib/controllers/paciente.controller';
 
 export async function GET(
   request: NextRequest,

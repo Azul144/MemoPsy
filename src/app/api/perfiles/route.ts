@@ -133,12 +133,8 @@ async function manejarPOST(request: NextRequest) {
         descripcion: nuevoPerfil.descripcion,
       }
 
-      console.log("Datos del perfil a guardar:", perfilParaGuardar)
-
       // 1. Guardar el perfil en la base de datos
       const perfilGuardado = await dataSource.getRepository("PerfilEntity").save(perfilParaGuardar)
-      console.log("Perfil guardado inicialmente:", perfilGuardado)
-
       // 2. Recuperar el perfil completo de la base de datos para asegurar que tenemos el ID
       const perfilRecuperado = await dataSource.getRepository("PerfilEntity").findOne({
         where: { nombre: perfilGuardado.nombre },
@@ -148,40 +144,28 @@ async function manejarPOST(request: NextRequest) {
         throw new Error("No se pudo recuperar el perfil guardado con su ID")
       }
 
-      console.log("Perfil recuperado con ID:", perfilRecuperado.id)
-
       // 3. Ahora asignar permisos usando el ID recuperado
       let permisosAsignados = 0
       if (permisos && Array.isArray(permisos) && permisos.length > 0) {
-        console.log("Permisos a asignar:", permisos)
-        console.log("ID del perfil para asignar permisos:", perfilRecuperado.id)
-
         for (const permisoId of permisos) {
           try {
-            console.log(`Procesando permiso: ${permisoId}`)
-
             // Verificar que el permiso existe
             const permisoEntity = await dataSource.getRepository("PermisoEntity").findOne({
               where: { id: permisoId },
             })
 
             if (permisoEntity) {
-              console.log(`Permiso encontrado: ${permisoEntity.id}`)
-
               // Crear la relación usando el ID recuperado del perfil
               const relacionData = {
                 perfilId: perfilRecuperado.id,
                 permisoId: permisoId,
               }
 
-              console.log(`Guardando relación:`, relacionData)
+              await dataSource.getRepository("PerfilTienePermisoEntity").save(relacionData)
 
-              const relacionGuardada = await dataSource.getRepository("PerfilTienePermisoEntity").save(relacionData)
-
-              console.log("Relación guardada exitosamente:", relacionGuardada)
               permisosAsignados++
             } else {
-              console.log(`Permiso ${permisoId} no encontrado`)
+              console.warn(`Permiso ${permisoId} no encontrado`)
             }
           } catch (error) {
             console.error(`Error al asignar permiso ${permisoId}:`, error)

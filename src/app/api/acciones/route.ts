@@ -1,7 +1,7 @@
 // src/app/api/acciones/route.ts
 import { NextRequest } from 'next/server';
 import { conAuditoria } from "@/lib/auditoria/con-auditoria"
-import { AccionController } from '@/lib/controllers/accion.controller'; // Adjust path if needed
+import { AccionController } from '@/lib/controllers/accion.controller';
 
 export async function GET() {
   return AccionController.getAllAcciones();

@@ -22,7 +22,6 @@ export async function GET(request: NextRequest, { params: paramsPromise }: { par
       return NextResponse.json({ message: "No tenés permiso para ver perfiles" }, { status: 403 })
     }
 
-    // const perfilId = params.id; // Old way
     const pathname = request.nextUrl.pathname;
     const segments = pathname.split('/');
     const perfilId = segments[segments.length - 1];
@@ -97,7 +96,6 @@ async function manejarDELETE(request: NextRequest, { params: paramsPromise }: { 
       return NextResponse.json({ message: "No tenés permiso para eliminar perfiles" }, { status: 403 })
     }
 
-    // const perfilId = params.id; // Old way
     const pathname = request.nextUrl.pathname;
     const segments = pathname.split('/');
     const perfilId = segments[segments.length - 1];
@@ -161,7 +159,6 @@ async function manejarPUT(request: NextRequest, { params: paramsPromise }: { par
       return NextResponse.json({ message: "No tenés permiso para editar perfiles" }, { status: 403 })
     }
 
-    // const perfilId = params.id; // Old way
     const pathname = request.nextUrl.pathname;
     const segments = pathname.split('/');
     const perfilId = segments[segments.length - 1];
@@ -251,9 +248,8 @@ async function manejarPUT(request: NextRequest, { params: paramsPromise }: { par
                 permisoId: permisoId,
               })
               permisosActualizados++
-              console.log(`Permiso ${permisoId} asignado al perfil ${perfilId}`)
             } else {
-              console.log(`Permiso ${permisoId} no encontrado`)
+              console.warn(`Permiso ${permisoId} no encontrado`)
             }
           } catch (error) {
             console.error(`Error al asignar permiso ${permisoId}:`, error)

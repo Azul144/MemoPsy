@@ -1,7 +1,7 @@
 // src/app/api/permisos/[id]/route.ts
 import { NextRequest } from 'next/server';
 import { conAuditoria } from "@/lib/auditoria/con-auditoria"
-import { PermisoController } from '@/lib/controllers/permiso.controller'; // Adjust path if needed
+import { PermisoController } from '@/lib/controllers/permiso.controller';
 
 export async function GET(
   request: NextRequest,

@@ -184,7 +184,6 @@ export default function EditarUsuarioPage() {
         if (obrasSocialesResponse.ok) {
           const obrasSocialesData = await obrasSocialesResponse.json()
           setObrasSocialesList(obrasSocialesData)
-          console.log("DEBUG - Obras sociales cargadas:", obrasSocialesData)
         }
 
         // Fetch user data
@@ -265,12 +264,6 @@ export default function EditarUsuarioPage() {
        })
       .catch((err) => console.error("Error fetching obras sociales:", err))
   }, [userId, userActionPermissions.canEdit, status])
-
-  useEffect(() => {
-    console.log("DEBUG - selectedObraSocialId:", selectedObraSocialId);
-    console.log("DEBUG - obrasSocialesList:", obrasSocialesList);
-    console.log("DEBUG - obra encontrada:", obrasSocialesList.find(obra => obra.id === selectedObraSocialId));
-  }, [selectedObraSocialId, obrasSocialesList]);
 
   const handleProfileSelectionChange = (profileId: string, isSelected: boolean) => {
     setSelectedProfileIds((prevSelectedIds) => {

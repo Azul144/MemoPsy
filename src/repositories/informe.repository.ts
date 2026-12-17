@@ -2,7 +2,6 @@
 import { Repository, DataSource, Between } from 'typeorm';
 import { InformeEntity } from '../entities/informe.entity';
 import { InformeQueryDto } from '../dto/informe.dto';
-//import { AppDataSource } from '../lib/database';
 
 export class InformeRepository {
   private repository: Repository<InformeEntity>;

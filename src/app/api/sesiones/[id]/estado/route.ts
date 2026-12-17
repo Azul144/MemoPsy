@@ -1,7 +1,7 @@
 // src/app/api/sesiones/[id]/estado/route.ts
 // Cambia SOLO el estado de un turno (confirmar / cancelar / reprogramar), sin tener que
 // reenviar toda la sesión. Lo usan las acciones rápidas de la agenda.
-import { conDetalleAuditoria, describirTurno, fechaHoraCorta } from "@/lib/auditoria/detalle"
+import { conDetalleAuditoria, describirTurno } from "@/lib/auditoria/detalle"
 import { type NextRequest, NextResponse } from "next/server"
 import { conAuditoria } from "@/lib/auditoria/con-auditoria"
 import { getServerSession } from "next-auth/next"

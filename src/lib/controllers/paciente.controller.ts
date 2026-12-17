@@ -147,7 +147,6 @@ export class PacienteController {
       const userPaciente = await pacienteService.getPacienteByPersonaId(session.user.persona.id); 
       const isSelf = userPaciente && userPaciente.id === id; 
       
-      //const isSelf = session.user.pacienteId && session.user.pacienteId === id;
       // Add isAssignedPsicologo if feasible later
 
       if (!hasGenericEditPermission && !isSelf) {
