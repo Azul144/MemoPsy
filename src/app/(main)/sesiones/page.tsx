@@ -919,8 +919,8 @@ const handleUpdateSesion = async () => {
           modifiers={{ conTurno: diasConTurno }}
           modifiersClassNames={{
             conTurno:
-              // Punto dorado; en el día de hoy (fondo dorado) va oscuro para que se vea
-              "relative after:pointer-events-none after:absolute after:bottom-0.5 after:left-1/2 after:h-1.5 after:w-1.5 after:-translate-x-1/2 after:rounded-full after:bg-primary data-[today=true]:after:bg-background",
+              // Punto dorado; en el día elegido (fondo dorado) va oscuro para que se vea
+              "relative after:pointer-events-none after:absolute after:bottom-0.5 after:left-1/2 after:h-1.5 after:w-1.5 after:-translate-x-1/2 after:rounded-full after:bg-primary data-[selected=true]:after:bg-background",
           }}
           // En "Registrar Sesiones" no se pueden elegir sábados ni domingos; el psicólogo, además,
           // solo puede elegir los días en que atiende
